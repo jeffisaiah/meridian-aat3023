@@ -1,0 +1,2216 @@
+/* features.css: the features section of the course site (index.html, <section id="features">,
+ * the third of the page's six stops, between Watch and the brand story).
+ *
+ * Meridian's homepage shows four features as sections that scroll (Meridian/website/src/galaxy:
+ * GalaxyFeatures.tsx, features/, features.module.css and features/appGalaxy.module.css). Here they
+ * are one tabbed module on the night sky: "Your sky" (the homepage's "What is Meridian?", with the
+ * app's own galaxy renderer live on the phone), App Lock, Patterns and Circles. The widgets keep
+ * the homepage's sizes, colours and motion; what differs is marked PORT, and what is new for the
+ * course site COURSE.
+ *
+ * Every rule is scoped to .ft or to the module's own prefixes (ft-, gx-, al-, pt-, cc-), and every
+ * keyframe name is prefixed, so nothing here restyles the rest of the page. From css/site.css it
+ * takes the :root tokens (each with a fallback here), the @font-face fonts, the page base (box
+ * sizing, the margin reset, block images) and the constellation look (.cst-*) for its sky. Like
+ * the chapters it is z-index 2, over the threads layer (.ch-threads, z-index 1), lines up with them
+ * at --content-max, lands under the header by html's scroll-padding-top (no scroll-margin), and
+ * from 768px ends a header's height below its frame.
+ *
+ * States, all set by js/features.js:
+ * - .ft[data-ft-ready]: the script runs. Without it (no JavaScript) the tab bar hides and the four
+ *   panels show one after another, each under its own heading, every widget at rest.
+ * - .ft-panel[data-ft-state]: "on", "off" (hidden and out of the flow), "leaving" and "entering"
+ *   (the crossfade). .ft-panels[data-moving] eases the frame's height between two panels.
+ * - .ft[data-ft-offscreen], .gx-screen[data-hold], .pt[data-hold]: ambient loops pause while their
+ *   tab is not showing or the section is off screen.
+ * - [data-ft-reveal]: the homepage's fade-up, once, for blocks still below the screen at load.
+ * Reduced motion: nothing moves on its own (the script checks the setting too).
+ */
+
+/* ═══ The section ════════════════════════════════════════════════════════════════════════════ */
+
+.ft {
+  --ft-ink: var(--ink, #f5f3ff);
+  --ft-ink-soft: var(--ink-soft, rgba(236, 233, 255, 0.8));
+  --ft-ink-faint: var(--ink-faint, rgba(236, 233, 255, 0.72));
+  --ft-accent: var(--accent, #cfc8ff);
+  --ft-focus: var(--focus, #cfc8ff);
+  --ft-pill: var(--pill, #ffffff);
+  --ft-pill-ink: var(--pill-ink, #17163d);
+  --ft-frame-top: var(--frame-top, #23214c);
+  --ft-frame-bottom: var(--frame-bottom, #1c1b43);
+  --ft-head: var(--font-head, "Bricolage Grotesque", sans-serif);
+  --ft-body: var(--font-body, "Figtree", sans-serif);
+  --ft-serif: var(--font-serif, "Instrument Serif", serif);
+  /* The app's own type, for what is drawn as the app (the phone's controls, the share demo). */
+  --ft-ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* The homepage's violet (features/content.ts ACCENT). */
+  --ft-violet: #7c6cf0;
+  /* Where a jump to the section lands under the fixed header (site.css's --land). */
+  --ft-land: var(--land, 88px);
+
+  --ft-pad-y: clamp(20px, 3.2vh, 40px);
+  /* The bottom padding. From 768px it is at least a header's height and a little more, as every
+     chapter's in site.css, so when the story lands under the header nothing of this section shows
+     through the header. The extra sits below the fold at this section's own landing, so the frame
+     stays where it is (see min-height below). */
+  --ft-pad-end: var(--ft-pad-y);
+  --ft-head-gap: clamp(16px, 2.6vh, 28px);
+  --ft-frame-pad: clamp(16px, 2.4vw, 32px);
+  /* The height a panel may take so the whole section fits under the header (from 1024px): the
+     window less the landing, the section's padding, the head row and the frame's padding and
+     border. js/features.js measures it (--ft-avail-js); this estimate covers no JavaScript. */
+  --ft-avail: var(
+    --ft-avail-js,
+    calc(
+      100svh - var(--ft-land) - 2 * var(--ft-pad-y) - 30px - 1.08 * clamp(28px, 3.4vw, 50px) -
+        var(--ft-head-gap) - 2 * var(--ft-frame-pad) - 2px
+    )
+  );
+
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  /* The screen under the header, plus whatever the bottom padding adds beyond --ft-pad-y: the
+     content is centred in the screen it lands in, with --ft-pad-y above and below it. */
+  min-height: calc(100svh - var(--ft-land) - var(--ft-pad-y) + var(--ft-pad-end));
+  padding: var(--ft-pad-y) var(--copy-left, clamp(24px, 6.5vw, 120px)) var(--ft-pad-end);
+  color: var(--ft-ink);
+  font-family: var(--ft-body);
+  /* No scroll-margin: the page's own scroll-padding-top (--land) already lands a jump under the
+     header, so the section fills the screen below it. */
+}
+
+@media (min-width: 768px) {
+  .ft {
+    --ft-pad-end: max(var(--ft-pad-y), var(--ft-land) + 16px);
+  }
+}
+
+/* Short laptop windows and projectors: a tighter frame, so a panel keeps its size. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .ft {
+    --ft-pad-y: 14px;
+    --ft-head-gap: 14px;
+    --ft-frame-pad: 18px;
+  }
+}
+
+/* Phones: the section runs at its own height, as the site's chapters do under 768px. */
+@media (max-width: 767px) {
+  .ft {
+    --ft-frame-pad: 14px;
+    min-height: auto;
+    padding: 56px 22px;
+  }
+}
+
+/* The sections' shared width (site.css --content-max), so this section's left edge lines up with
+   the film's and the story's above and below it. */
+.ft-inner {
+  width: 100%;
+  max-width: var(--content-max, 1320px);
+  margin: 0 auto;
+}
+
+/* ═══ The head row: the heading, and the tab bar beside it ═══════════════════════════════════ */
+
+.ft-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin-bottom: var(--ft-head-gap);
+}
+
+.ft-eyebrow {
+  margin: 0 0 12px;
+  font-family: var(--ft-body);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ft-accent);
+}
+
+.ft-title {
+  margin: 0;
+  font-family: var(--ft-head);
+  font-weight: 700;
+  font-size: clamp(28px, 3.4vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ft-ink);
+  text-wrap: balance;
+}
+
+.ft-accent {
+  font-family: var(--ft-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ft-accent);
+}
+
+/* ═══ The section's constellation (COURSE): the film's Finding My People, in the app's teal ════
+   Like every section, this one lights a constellation, and js/site.js draws the dashed threads
+   to it from under the film's row and on from under the frame to the story. Its look and its
+   reveal are site.css's (.cst-*). Under 1024px it comes first, above the heading, as the other
+   skies do on phones. From 1024px it hangs between the heading and the tab bar: the svg is placed
+   absolutely, bottom-aligned with the row, so it takes no height (it may rise into the top
+   padding) and the panels keep the height js/features.js measures for them. */
+.ft-sky {
+  --u: 0.85px;
+  order: -1;
+  flex: 0 0 100%;
+  align-self: flex-start;
+  margin-bottom: 6px;
+}
+
+@media (min-width: 1024px) {
+  .ft-sky {
+    --u: 0.74px;
+    position: relative;
+    order: 0;
+    /* A share of the space between the heading and the bar; never a cause to wrap the row. */
+    flex: 1 1 0;
+    align-self: stretch;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .ft-sky .cst-svg {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    max-width: none;
+    translate: -50% 0;
+  }
+}
+
+/* Short windows: a little smaller, so the top star stays clear of the header. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .ft-sky {
+    --u: 0.66px;
+  }
+}
+
+/* 1024 to 1179px the row has no room for it between the heading and the bar, so it keeps a
+   place beside the heading and the bar wraps to the next line, under the heading (the frame
+   then needs a window about 870px tall). */
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .ft-sky {
+    flex: 1 0 140px;
+  }
+}
+
+/* ═══ The tab bar ════════════════════════════════════════════════════════════════════════════
+   COURSE: a floating bar like the app's own tab bar, each tab with the app's icon for it (the
+   Galaxy star, a lock, Story's sparkles, Friends' two people). One white pill slides to the
+   chosen tab. It shows only once the script runs: without it, all four panels show. */
+
+.ft-tabs {
+  position: relative;
+  display: none;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  background: rgba(20, 19, 56, 0.78);
+  box-shadow:
+    0 14px 34px -14px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.ft[data-ft-ready] .ft-tabs {
+  display: flex;
+}
+
+.ft-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 17px 10px 14px;
+  border-radius: 999px;
+  font-family: var(--ft-body);
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ft-ink-soft);
+  transition: color 0.25s ease;
+}
+
+.ft-tab:hover {
+  color: var(--ft-ink);
+}
+
+.ft-tab[aria-selected="true"] {
+  color: var(--ft-pill-ink);
+}
+
+.ft-tab:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 2px;
+}
+
+.ft-tab-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* The pill under the chosen tab, placed by the script (--x, --w on the bar). Until it is placed,
+   the chosen tab carries a pill of its own. */
+.ft-tab-ind {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: var(--w, 0px);
+  translate: var(--x, 0px) 0;
+  border-radius: 999px;
+  background: var(--ft-pill);
+  box-shadow: 0 6px 20px -8px rgba(207, 200, 255, 0.75);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ft-tabs[data-ind] .ft-tab-ind {
+  opacity: 1;
+}
+
+.ft-tabs:not([data-ind]) .ft-tab[aria-selected="true"] {
+  background: var(--ft-pill);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ft-tabs[data-ind="moving"] .ft-tab-ind {
+    transition:
+      translate 0.38s cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+/* Phones: four equal tabs across, the icon over the label, as on the app's tab bar. The head is a
+   column, so the constellation can come first. */
+@media (max-width: 767px) {
+  .ft-head {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  /* The chapters' gap between a sky and its heading on phones (site.css .chapter-inner). */
+  .ft-sky {
+    margin-bottom: 24px;
+  }
+
+  .ft[data-ft-ready] .ft-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 22px;
+    padding: 4px;
+    border-radius: 24px;
+  }
+
+  .ft-tab {
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 2px 8px;
+    border-radius: 20px;
+    font-size: 12.5px;
+  }
+
+  .ft-tab-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ft-tab-ind {
+    top: 4px;
+    bottom: 4px;
+    border-radius: 20px;
+  }
+}
+
+/* ═══ The frame (features.module.css .frame) and its drifting stars (CardStarField.tsx) ═══════ */
+
+.ft-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  padding: var(--ft-frame-pad);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(124, 108, 240, 0.12), rgba(124, 108, 240, 0) 70%),
+    linear-gradient(180deg, var(--ft-frame-top) 0%, var(--ft-frame-bottom) 100%);
+  box-shadow:
+    0 40px 100px -20px rgba(0, 0, 0, 0.55),
+    0 18px 40px -16px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 767px) {
+  .ft-frame {
+    border-radius: 24px;
+  }
+}
+
+.ft-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ft-stars span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  animation: ftStarDrift linear infinite;
+}
+
+@keyframes ftStarDrift {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-120px);
+  }
+}
+
+.ft[data-ft-offscreen] .ft-stars span {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-stars span {
+    animation: none;
+  }
+}
+
+/* ═══ The panels and the crossfade ════════════════════════════════════════════════════════════ */
+
+.ft-panels {
+  position: relative;
+  z-index: 1;
+}
+
+.ft-panel {
+  min-width: 0;
+}
+
+.ft-panel:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 6px;
+  border-radius: 18px;
+}
+
+/* A hidden panel keeps its layout (so the live galaxy's frame never changes size) but is unseen,
+   with opacity too, so nothing inside can show through whatever its own visibility; the script
+   also makes it inert. From 1024px all four panels share one grid cell, so the frame keeps the
+   tallest one's height and nothing on the page moves when the tab changes. Narrower, where the
+   panels differ a lot in height, a hidden panel leaves the flow and the frame eases to the new
+   height instead. */
+.ft[data-ft-ready] .ft-panel[data-ft-state="off"] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (min-width: 1024px) {
+  .ft[data-ft-ready] .ft-panels {
+    display: grid;
+  }
+
+  /* Each panel fills the shared cell, so every tab's heading starts at the same top and left;
+     each panel centres its own visual in that height (below). */
+  .ft[data-ft-ready] .ft-panel {
+    grid-area: 1 / 1;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .ft[data-ft-ready] .ft-panel[data-ft-state="off"],
+  .ft[data-ft-ready] .ft-panel[data-ft-state="leaving"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+}
+
+.ft-panels[data-moving] {
+  overflow-x: visible;
+  overflow-y: clip;
+  transition: height 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ft-panel[data-ft-state="leaving"] {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease-out;
+  }
+
+  .ft-panel[data-ft-state="entering"] {
+    animation: ftPanelIn 0.44s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both;
+  }
+}
+
+@keyframes ftPanelIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* No JavaScript: the four panels one after another, parted by a hairline. */
+.ft:not([data-ft-ready]) .ft-panel + .ft-panel {
+  margin-top: clamp(40px, 6vw, 72px);
+  padding-top: clamp(40px, 6vw, 72px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ═══ A panel's words ════════════════════════════════════════════════════════════════════════ */
+
+.ft-h3 {
+  margin: 0;
+  font-family: var(--ft-head);
+  font-weight: 700;
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ft-ink);
+  text-wrap: pretty;
+}
+
+.ft-body {
+  margin: 16px 0 0;
+  max-width: 40ch;
+  font-size: clamp(16px, 1.2vw, 18px);
+  line-height: 1.6;
+  color: var(--ft-ink-soft);
+  text-wrap: pretty;
+}
+
+.ft-note {
+  margin: 12px 0 0;
+  max-width: 44ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ft-ink-faint);
+  text-wrap: pretty;
+}
+
+/* The phone's note says "live" only where the live galaxy runs: without JavaScript, or where it
+   can't run (data-live="off": no WebGL, a file:// page), it names the drawn copy instead. */
+.ft-note-drawn {
+  display: none;
+}
+
+.ft:not([data-ft-ready]) .ft-note-live,
+.ft-panel:has(.gx-screen[data-live="off"]) .ft-note-live {
+  display: none;
+}
+
+.ft:not([data-ft-ready]) .ft-note-drawn,
+.ft-panel:has(.gx-screen[data-live="off"]) .ft-note-drawn {
+  display: inline;
+}
+
+/* ═══ Text beside a visual ("Your sky", App Lock) ═════════════════════════════════════════════
+   Stacked: the words, the visual, then the campaign clip. From 1024px the words and the clip
+   share the left column beside the visual on the right (features.module.css .split, with the
+   homepage's 5 : 7 columns). PORT: the words start at the top of the frame, not centred against
+   the visual, and App Lock keeps its visual on the right too, so each tab's heading sits in the
+   same place and nothing jumps as the tabs change. The visual stays centred. */
+
+.ft-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "text" "visual" "asset";
+  row-gap: 24px;
+}
+
+.ft-text {
+  grid-area: text;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.ft-text .ft-body,
+.ft-text .ft-note {
+  margin-inline: auto;
+}
+
+.ft-visual {
+  grid-area: visual;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+@media (min-width: 1024px) {
+  .ft-split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "text visual" "asset visual" ". visual";
+    column-gap: clamp(32px, 4.5vw, 72px);
+    row-gap: 0;
+  }
+
+  .ft-text {
+    max-width: none;
+    margin: 0;
+    text-align: left;
+  }
+
+  .ft-text .ft-body,
+  .ft-text .ft-note {
+    margin-inline: 0;
+  }
+
+  .ft-visual {
+    align-self: center;
+  }
+}
+
+/* ═══ Stages: a visual drawn at one size and scaled to fit (features.module.css .stage) ═══════
+   --fit is the column's width over --fit-w, capped at --fit-max, and from 1024px also capped by
+   the height the section has (--ft-avail), but never below --fit-min, so the phone's names stay
+   readable. tan(atan2(a, b)) divides one length by another. Browsers without it, or without
+   container units, get the homepage's fixed scale for each width. */
+
+.ft-stage {
+  --fit: 0.72;
+  --fit-min: 0.7;
+  position: relative;
+  height: calc(var(--box-h) * var(--fit));
+}
+
+.ft-stage-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--box-w);
+  height: var(--box-h);
+  translate: -50% -50%;
+  scale: var(--fit);
+}
+
+/* "Your sky": the phone alone (280 x 584) with a little air, as the homepage's .galaxyStage. */
+.ft-stage-sky {
+  --box-w: 288px;
+  --box-h: 592px;
+  --fit-w: 288px;
+  --fit-max: 1.2;
+  --fit-min: 0.9;
+  --fit: 0.82;
+}
+
+/* App Lock: the homepage's phone card under 768px, its desktop card from there up. */
+.ft-stage-lock {
+  --box-w: 300px;
+  --box-h: 390px;
+  --fit-w: 330px;
+  --fit-max: 1.2;
+}
+
+@media (min-width: 768px) {
+  .ft-stage {
+    --fit: 0.9;
+  }
+
+  .ft-stage-sky {
+    --fit-max: 1.16;
+    --fit: 1.16;
+  }
+
+  .ft-stage-lock {
+    --box-w: 600px;
+    --box-h: 620px;
+    --fit-w: 660px;
+    --fit-max: 0.9;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ft-stage {
+    --fit: 0.62;
+  }
+
+  .ft-stage-sky {
+    --fit-max: 1.02;
+    --fit: 1.02;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ft-stage {
+    --fit: 0.8;
+  }
+
+  .ft-stage-sky {
+    --fit-max: 1.12;
+    --fit: 1.12;
+  }
+}
+
+@media (min-width: 1440px) {
+  .ft-stage-lock {
+    --fit: 0.86;
+  }
+}
+
+@supports (scale: tan(atan2(100cqw, 1px))) {
+  .ft-stage {
+    --fit: min(var(--fit-max), tan(atan2(100cqw, var(--fit-w))));
+  }
+
+  @media (min-width: 1024px) {
+    .ft-stage {
+      --fit: min(
+        var(--fit-max),
+        tan(atan2(100cqw, var(--fit-w))),
+        max(var(--fit-min), tan(atan2(var(--ft-avail), var(--box-h))))
+      );
+    }
+  }
+}
+
+.ft-narrow-only {
+  display: block;
+}
+
+.ft-wide-only {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .ft-narrow-only {
+    display: none;
+  }
+
+  .ft-wide-only {
+    display: block;
+  }
+}
+
+/* ═══ The phone shell (site.css .phone: the homepage's, at an iPhone 17 Pro's 280 x 584) ═════ */
+
+.ft-phone {
+  position: relative;
+  flex: none;
+  width: 280px;
+  height: 584px;
+  border-radius: 48px;
+  background-color: #111;
+  box-shadow:
+    inset 0 0 0 2px #52525b,
+    inset 0 0 0 7px #000,
+    0 40px 80px -15px rgba(0, 0, 0, 0.9),
+    0 15px 25px -5px rgba(0, 0, 0, 0.7);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.ft-btn,
+.pt-btn {
+  position: absolute;
+  z-index: 0;
+  width: 3px;
+  background: linear-gradient(90deg, #404040 0%, #171717 100%);
+  box-shadow:
+    -2px 0 5px rgba(0, 0, 0, 0.8),
+    inset -1px 0 1px rgba(255, 255, 255, 0.15),
+    inset 1px 0 2px rgba(0, 0, 0, 0.8);
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ft-btn.is-action { left: -3px; top: 118px; height: 26px; border-radius: 6px 0 0 6px; }
+.ft-btn.is-up { left: -3px; top: 162px; height: 45px; border-radius: 6px 0 0 6px; }
+.ft-btn.is-down { left: -3px; top: 220px; height: 45px; border-radius: 6px 0 0 6px; }
+.ft-btn.is-side { right: -3px; top: 172px; height: 70px; border-radius: 0 6px 6px 0; scale: -1 1; }
+.ft-btn.is-camera { right: -3px; top: 330px; height: 50px; border-radius: 0 6px 6px 0; scale: -1 1; }
+
+.ft-screen {
+  position: absolute;
+  inset: 7px;
+  z-index: 10;
+  overflow: hidden;
+  border-radius: 40px;
+  background: #05040a;
+  box-shadow: inset 0 0 15px #000;
+  color: #fff;
+}
+
+.ft-screen > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* The galaxy phone's glare is fainter, so it doesn't dim the names (Phones.tsx GalaxyPhone). */
+.ft-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 45%);
+}
+
+.ft-glare.is-faint {
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 38%);
+}
+
+.ft-island {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  z-index: 50;
+  width: 100px;
+  height: 28px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #000;
+  box-shadow: inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+}
+
+.ft-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  z-index: 50;
+  width: 120px;
+  height: 4px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.ft-bar.is-up {
+  bottom: 8px;
+}
+
+/* ═══ "Your sky": the app's Galaxy tab (features/appGalaxy.module.css) ════════════════════════
+   The screen is drawn in the app's points on a 440 x 952 canvas, scaled into the phone's screen
+   (PORT: 570px tall here, 566 on the homepage). Three layers of glows and field stars breathe
+   on their own loops; the names and the app's controls sit above everything. The live galaxy
+   (js/features.js) goes between the drawn sky and the controls. */
+
+.gx-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+  background:
+    radial-gradient(75% 42% at 50% 47%, rgba(48, 26, 78, 0.26), rgba(48, 26, 78, 0) 100%),
+    linear-gradient(180deg, #080414 0%, #120820 50%, #1e1030 100%);
+}
+
+.gx-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 440px;
+  height: 952px;
+  translate: -50% -50%;
+  scale: calc(570 / 952);
+}
+
+.gx-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 440px;
+  height: 952px;
+  overflow: visible;
+}
+
+.gx-band {
+  top: 140px;
+  height: 620px;
+}
+
+.gx-f { fill: #e9e4ff; }
+
+.gx-g,
+.gx-c {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.gx-l {
+  fill: none;
+  stroke: #dcfbf6;
+  stroke-opacity: 0.8;
+  stroke-width: 1.5px;
+}
+
+.gx-lg {
+  fill: none;
+  stroke: #40e0d0;
+  stroke-opacity: 0.16;
+  stroke-width: 4.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gx-n {
+  font-family: var(--ft-ios);
+  font-size: 17px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: #f6f3fc;
+  stroke: rgba(8, 4, 20, 0.72);
+  stroke-width: 3.2px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.gx-meteor {
+  position: absolute;
+  left: -56px;
+  top: -0.7px;
+  display: none;
+  width: 56px;
+  height: 1.4px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, rgba(199, 219, 255, 0), rgba(199, 219, 255, 0.95));
+  opacity: 0;
+  transform-origin: 100% 50%;
+}
+
+/* The app's controls. */
+.gx-ui { font-family: var(--ft-ios); fill: #ffffff; }
+.gx-white { fill: #ffffff; }
+.gx-middle { text-anchor: middle; }
+.gx-clock { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; text-anchor: middle; }
+.gx-wifi { fill: none; stroke: #ffffff; stroke-width: 2.3px; stroke-linecap: round; }
+.gx-battery-case { fill: none; stroke: rgba(255, 255, 255, 0.42); stroke-width: 1px; }
+.gx-battery-cap { fill: rgba(255, 255, 255, 0.42); }
+.gx-month { font-size: 21px; font-weight: 600; letter-spacing: -0.42px; }
+.gx-month-chevron { fill: none; stroke: #4a4960; stroke-width: 1.2px; stroke-linecap: round; stroke-linejoin: round; }
+.gx-lock { fill: #718096; stroke: #718096; }
+.gx-lock path { fill: none; stroke-width: 1.4px; }
+.gx-lock rect { stroke: none; }
+.gx-chip { fill: rgba(255, 255, 255, 0.07); stroke: rgba(255, 255, 255, 0.12); stroke-width: 0.75px; }
+.gx-chip-on { fill: rgba(74, 144, 226, 0.18); stroke: rgba(74, 144, 226, 0.45); stroke-width: 0.75px; }
+.gx-chip-ink { fill: #a0aec0; }
+.gx-chip-text { font-size: 12px; font-weight: 500; fill: #a0aec0; }
+.gx-chip-text-on { fill: #d0e5fa; }
+.gx-side-chevron { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.9px; stroke-linecap: round; stroke-linejoin: round; }
+.gx-glass { fill: rgba(255, 255, 255, 0.1); stroke: rgba(255, 255, 255, 0.15); stroke-width: 0.75px; }
+.gx-icon { fill: none; stroke: #ffffff; stroke-width: 2px; stroke-linecap: round; }
+.gx-plus { fill: none; stroke: #ffffff; stroke-width: 2.6px; stroke-linecap: round; }
+.gx-dot { fill: rgba(255, 255, 255, 0.2); }
+.gx-dot-on { fill: rgba(255, 255, 255, 0.75); }
+.gx-tab-bar { fill: #3f2d55; stroke: #735f90; stroke-width: 0.9px; }
+.gx-tab-on { fill: #281243; }
+.gx-cutout { stroke: #3f2d55; stroke-width: 1.5px; }
+.gx-page-lines { fill: none; stroke: #3f2d55; stroke-width: 1.5px; stroke-linecap: round; }
+.gx-galaxy-rays { fill: #3c3e6c; }
+.gx-galaxy-star { fill: #f0f0f0; }
+.gx-galaxy-core { fill: #396fa2; }
+.gx-badge { fill: #fc8181; }
+.gx-tab-label { font-size: 10.5px; font-weight: 600; text-anchor: middle; fill: #fffaff; }
+.gx-tab-label-on { fill: #7fb1f7; }
+
+/* The draw-in: the script marks a phone still below the screen at load "waiting", then "play"
+   once 30% of it shows on the chosen tab. Depth fades up, each star's glow and core grow in at its
+   --t, each line draws from the star that lit first, each name fades in last. */
+@keyframes gxFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gxStarIn {
+  from { opacity: 0; transform: scale(0.2); }
+  60% { opacity: 1; transform: scale(1.22); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes gxGlowIn {
+  from { opacity: 0; transform: scale(0.45); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes gxDrawLine {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes gxNameIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .gx-screen[data-draw="waiting"] .gx-depth,
+  .gx-screen[data-draw="waiting"] .gx-g,
+  .gx-screen[data-draw="waiting"] .gx-c,
+  .gx-screen[data-draw="waiting"] .gx-lg,
+  .gx-screen[data-draw="waiting"] .gx-n {
+    opacity: 0;
+  }
+
+  .gx-screen[data-draw] .gx-l { stroke-dasharray: 1; }
+  .gx-screen[data-draw="waiting"] .gx-l { stroke-dashoffset: 1; }
+
+  .gx-screen[data-draw="play"] .gx-depth { animation: gxFadeIn 1.4s ease-out 0.3s both; }
+
+  .gx-screen[data-draw="play"] .gx-g {
+    animation: gxGlowIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--t) + 0.3s);
+  }
+
+  .gx-screen[data-draw="play"] .gx-c {
+    animation: gxStarIn 0.5s ease-out both;
+    animation-delay: calc(var(--t) + 0.3s);
+  }
+
+  .gx-screen[data-draw="play"] .gx-l {
+    animation: gxDrawLine 0.3s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+    animation-delay: calc(var(--t) + 0.3s);
+  }
+
+  .gx-screen[data-draw="play"] .gx-lg {
+    animation: gxFadeIn 0.6s ease-out both;
+    animation-delay: calc(var(--t) + 0.3s);
+  }
+
+  .gx-screen[data-draw="play"] .gx-n {
+    animation: gxNameIn 0.5s ease-out both;
+    animation-delay: calc(var(--t) + 0.3s);
+  }
+}
+
+/* The breathing: each layer dims a little and comes back on its own cycle; now and then a
+   shooting star crosses (three to a 26s loop). Paused while the tab or section is out of view. */
+@keyframes gxBreathe {
+  0%,
+  100% { opacity: 1; }
+  50% { opacity: 0.58; }
+}
+
+@keyframes gxMeteor {
+  0% { opacity: 0; transform: translate(24px, 148px) rotate(24deg); }
+  1.2% { opacity: 0.85; }
+  3.1% { opacity: 0; transform: translate(84.3px, 174.9px) rotate(24deg); }
+  3.2%,
+  30% { opacity: 0; transform: translate(318px, 452px) rotate(24deg); }
+  31.2% { opacity: 0.85; }
+  33.1% { opacity: 0; transform: translate(402.1px, 489.4px) rotate(24deg); }
+  33.2%,
+  64% { opacity: 0; transform: translate(246px, 726px) rotate(14deg); }
+  65.2% { opacity: 0.85; }
+  67.1% { opacity: 0; transform: translate(331.4px, 747.3px) rotate(14deg); }
+  67.2%,
+  100% { opacity: 0; transform: translate(24px, 148px) rotate(24deg); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .gx-breathe { animation: gxBreathe 5.6s ease-in-out infinite; }
+  .gx-breathe[data-layer="0"] { animation-duration: 4.1s; animation-delay: -1.3s; }
+  .gx-breathe[data-layer="2"] { animation-duration: 6.9s; animation-delay: -2.4s; }
+  .gx-breathe[data-layer="1"] { animation-delay: -3.9s; }
+
+  .gx-meteor {
+    display: block;
+    animation: gxMeteor 26s linear 4s infinite;
+  }
+
+  .gx-screen[data-draw="waiting"] .gx-meteor { animation: none; }
+
+  .gx-screen[data-hold] .gx-breathe,
+  .gx-screen[data-hold] .gx-meteor {
+    animation-play-state: paused;
+  }
+}
+
+/* The live galaxy: the app's renderer in a frame the size of the canvas. Its page is dark
+   (color-scheme), so the frame says so too, or browsers paint an opaque backdrop behind it. Once
+   it has drawn (data-live="on") the drawn galaxy fades out, then the live one fades in; where it
+   can't run ("off") the drawn galaxy stays. Print shows the drawn galaxy. */
+.gx-drawn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 440px;
+  height: 952px;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s linear 0.4s;
+}
+
+.gx-live {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 440px;
+  height: 952px;
+  border: 0;
+  background: transparent;
+  color-scheme: dark;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.4s;
+}
+
+.gx-screen[data-live="on"] .gx-live {
+  opacity: 1;
+}
+
+.gx-screen[data-live="on"] .gx-drawn {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gx-drawn,
+  .gx-live {
+    transition: none;
+  }
+}
+
+/* ═══ App Lock: the phone and the distracting apps around it (features/Phones.tsx) ════════════
+   "wide" is drawn in a 600 x 620 box, "narrow" in a 300 x 390 one with the phone at 0.6; in both,
+   two icons hang over the box's sides. */
+
+.al-box {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.al-wide {
+  width: 600px;
+  height: 620px;
+}
+
+.al-narrow {
+  width: 300px;
+  height: 390px;
+}
+
+.al-icon {
+  position: absolute;
+  z-index: 10;
+  display: block;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter:
+    drop-shadow(0 16px 28px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6))
+    brightness(1.08) contrast(1.04);
+}
+
+.al-phone {
+  position: relative;
+  z-index: 20;
+  flex: none;
+}
+
+.al-narrow .al-phone {
+  scale: 0.6;
+}
+
+/* ═══ The campaign clips beside a feature (COURSE) ════════════════════════════════════════════
+   A muted loop of the real app as the film used it. It plays only while its tab shows and it is on
+   screen; with reduced motion it waits for a click. The button pauses and plays it. */
+
+.ft-asset {
+  grid-area: asset;
+  justify-self: center;
+  width: 100%;
+  max-width: 400px;
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .ft-asset {
+    justify-self: start;
+    max-width: 340px;
+    margin-top: 26px;
+  }
+}
+
+/* Larger where the column has room, so the app's own type in the clips reads (about 11 to 14px
+   at 1440 to 1920 wide). Capped at 400px up to 1500px wide, so the frame still fits a 900px
+   window, and only in windows tall enough (900px, then 960px) that the words and the clip stay
+   shorter than the phone beside them (in shorter ones the frame would grow). */
+@media (min-width: 1400px) and (min-height: 900px) {
+  .ft-asset {
+    max-width: min(100%, 400px);
+  }
+}
+
+@media (min-width: 1500px) and (min-height: 960px) {
+  .ft-asset {
+    max-width: 100%;
+  }
+}
+
+.ft-asset-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: #05040a;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+}
+
+.ft-asset-media > video,
+.ft-asset-media > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ft-play {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+}
+
+.ft-play:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: -5px;
+}
+
+.ft-play-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  background: rgba(10, 11, 36, 0.62);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ft-play-icon::before {
+  content: "";
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-left: 16px solid #fff;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+}
+
+.ft-play[data-state="playing"] .ft-play-icon::before {
+  width: 14px;
+  height: 17px;
+  margin-left: 0;
+  border: 0;
+  background: linear-gradient(90deg, #fff 0 34%, transparent 34% 66%, #fff 66%);
+}
+
+.ft-play[data-state="paused"] .ft-play-icon,
+.ft-play:hover .ft-play-icon,
+.ft-play:focus-visible .ft-play-icon {
+  opacity: 1;
+}
+
+.ft:not([data-ft-ready]) .ft-play {
+  display: none;
+}
+
+.ft-cap {
+  margin: 10px 2px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ft-ink-faint);
+  text-align: left;
+  text-wrap: pretty;
+}
+
+/* ═══ Patterns (features/Patterns.tsx, features.module.css's pattern rules) ═══════════════════
+   Stacked (under 1024px): the heading, the slides, then the words. From 1024px the heading, the
+   words and the list sit left, from the top of the frame as in the other tabs, beside the slides,
+   which stay centred on the right (the homepage's 1fr : 1.25fr). Each slide's phone keeps the
+   homepage's sizes at each width (170, 210, 250 and
+   260px wide); --pt-k scales what sits on its screen and --pt-kh its side buttons. PORT: from
+   1024px the slides also shrink with the height the section has (--pt-s), down to 0.78. */
+
+.pt {
+  --pt-s: 1;
+  --pt-maxw: 360px;
+  --pt-bh: 310px;
+  --pt-pw: 170px;
+  --pt-ph: 350px;
+  --pt-r: 40px;
+  --pt-ri: 40px;
+  --pt-k: calc(156 / 246);
+  --pt-kh: calc(350 / 540);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "visual" "text";
+  justify-items: center;
+  row-gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .pt {
+    --pt-bh: 380px;
+    --pt-pw: 210px;
+    --pt-ph: 440px;
+    --pt-r: 48px;
+    --pt-k: calc(196 / 246);
+    --pt-kh: calc(440 / 540);
+  }
+}
+
+@media (min-width: 768px) {
+  .pt {
+    --pt-maxw: 440px;
+    --pt-bh: 520px;
+    --pt-pw: 250px;
+    --pt-ph: 520px;
+    --pt-k: calc(236 / 246);
+    --pt-kh: calc(520 / 540);
+  }
+}
+
+@media (min-width: 1024px) {
+  .pt {
+    --pt-maxw: calc(500px * var(--pt-s));
+    --pt-bh: calc(560px * var(--pt-s));
+    --pt-pw: calc(260px * var(--pt-s));
+    --pt-ph: calc(540px * var(--pt-s));
+    --pt-r: calc(48px * var(--pt-s));
+    --pt-ri: calc(40px * var(--pt-s));
+    --pt-k: calc((260 * var(--pt-s) - 14) / 246);
+    --pt-kh: var(--pt-s);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: "head visual" "text visual" "list visual" ". visual";
+    column-gap: clamp(48px, 7vw, 112px);
+    justify-items: stretch;
+    row-gap: 0;
+    /* PORT: no side padding, so the heading lines up with the other tabs' headings. */
+    padding-inline: 0;
+  }
+
+  @supports (scale: tan(atan2(1px, 1px))) {
+    .pt {
+      --pt-s: clamp(0.78, tan(atan2(var(--ft-avail) - 8px, 583px)), 1);
+    }
+  }
+}
+
+.pt-head {
+  grid-area: head;
+  text-align: center;
+}
+
+.pt-copy {
+  grid-area: text;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 6px;
+}
+
+.pt-list {
+  grid-area: list;
+  display: none;
+  max-width: 420px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pt-visual-col {
+  grid-area: visual;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .pt-head {
+    text-align: left;
+  }
+
+  .pt-copy {
+    margin-top: 26px;
+  }
+
+  .ft[data-ft-ready] .pt-list {
+    display: block;
+    margin-top: 30px;
+  }
+
+  .pt-visual-col {
+    align-self: center;
+    align-items: flex-end;
+  }
+}
+
+/* The three titles and texts share one cell; only the current one shows (PORT, as on the homepage
+   galaxy page, so nothing around it moves when the slide turns). */
+.pt-insights {
+  display: grid;
+}
+
+.pt-insight {
+  grid-area: 1 / 1;
+}
+
+.pt-insight[data-active="false"] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pt-insight[data-active="true"] {
+    transition: opacity 0.3s ease;
+  }
+}
+
+.pt-ins-title {
+  margin: 0 0 6px;
+  font-family: var(--ft-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.375;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+
+.pt-ins-text {
+  margin: 0;
+  max-width: 440px;
+  font-size: 14px;
+  line-height: 1.625;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+@media (min-width: 768px) {
+  .pt-ins-title {
+    font-size: 36px;
+  }
+
+  .pt-ins-text {
+    font-size: 17px;
+  }
+}
+
+/* The list (wide screens): inactive titles at 0.62 white, as on the homepage galaxy page. */
+.pt-list li + li {
+  margin-top: 10px;
+}
+
+.pt-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  text-align: left;
+  color: rgba(255, 255, 255, 0.62);
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.pt-pick:hover {
+  color: #fff;
+}
+
+.pt-pick[aria-current="true"] {
+  color: #fff;
+  border-color: rgba(124, 108, 240, 0.33);
+  background: rgba(124, 108, 240, 0.12);
+}
+
+.pt-pick:focus-visible,
+.pt-arrow:focus-visible,
+.cc-dot:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 3px;
+}
+
+.pt-pick-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.pt-pick[aria-current="true"] .pt-pick-dot {
+  background: var(--ft-violet);
+}
+
+.pt-pick-name {
+  font-family: var(--ft-serif);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+/* The slides. */
+.pt-visual {
+  position: relative;
+  width: 100%;
+  max-width: var(--pt-maxw);
+}
+
+.pt-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--pt-bh);
+}
+
+/* Under 768px the phones are taller than the box they are centred in, so it makes room. */
+@media (max-width: 639px) {
+  .pt-box { margin-block: 20px; }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  .pt-box { margin-block: 30px; }
+}
+
+.pt-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  perspective: 1000px;
+}
+
+.pt-slide {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition:
+    transform 0.5s ease-in-out,
+    opacity 0.5s ease-in-out;
+}
+
+.pt-slide:not([data-center]) {
+  will-change: transform;
+}
+
+.pt-slide[data-far] {
+  visibility: hidden;
+}
+
+.pt-phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--pt-pw);
+  height: var(--pt-ph);
+  border-radius: var(--pt-r);
+  background-color: #111;
+  box-shadow:
+    inset 0 0 0 2px #52525b,
+    inset 0 0 0 7px #000,
+    0 25px 50px -10px rgba(0, 0, 0, 0.7);
+  transform-style: preserve-3d;
+}
+
+/* The centre slide stays flat and unfiltered, so its screenshot stays sharp (Patterns.tsx). */
+.pt-slide[data-center] .pt-phone {
+  transform-style: flat;
+  box-shadow:
+    inset 0 0 0 2px #52525b,
+    inset 0 0 0 7px #000,
+    0 15px 35px -5px rgba(0, 0, 0, 0.5),
+    0 25px 50px -10px rgba(0, 0, 0, 0.7);
+}
+
+.pt-btn.is-silent { left: -3px; top: calc(120px * var(--pt-kh)); height: calc(25px * var(--pt-kh)); border-radius: 6px 0 0 6px; }
+.pt-btn.is-up { left: -3px; top: calc(160px * var(--pt-kh)); height: calc(45px * var(--pt-kh)); border-radius: 6px 0 0 6px; }
+.pt-btn.is-down { left: -3px; top: calc(220px * var(--pt-kh)); height: calc(45px * var(--pt-kh)); border-radius: 6px 0 0 6px; }
+.pt-btn.is-side { right: -3px; top: calc(170px * var(--pt-kh)); height: calc(70px * var(--pt-kh)); border-radius: 0 6px 6px 0; scale: -1 1; }
+
+.pt-screen {
+  position: absolute;
+  inset: 7px;
+  z-index: 10;
+  overflow: hidden;
+  border-radius: var(--pt-ri);
+  background: #05040a;
+  color: #fff;
+}
+
+.pt-screen > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.pt-island {
+  position: absolute;
+  left: 50%;
+  top: calc(5px * var(--pt-k));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(100px * var(--pt-k));
+  height: calc(28px * var(--pt-k));
+  padding-inline: calc(12px * var(--pt-k));
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #000;
+  box-shadow: inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+}
+
+.pt-dot {
+  width: max(4px, calc(6px * var(--pt-k)));
+  height: max(4px, calc(6px * var(--pt-k)));
+  border-radius: 50%;
+  background: #a78bfa;
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.8);
+}
+
+.pt-homebar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8px * var(--pt-kh));
+  z-index: 50;
+  width: calc(120px * var(--pt-k));
+  height: max(3px, calc(4px * var(--pt-k)));
+  translate: -50% 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pt-dot {
+    animation: ptNotch 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .pt[data-hold] .pt-dot {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes ptNotch {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-slide {
+    transition: none;
+  }
+}
+
+.pt-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  translate: 0 -50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(32, 31, 67, 0.9);
+  color: #fff;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(12px);
+  transition: background-color 0.15s ease;
+}
+
+.pt-arrow:hover {
+  background: rgba(124, 108, 240, 0.4);
+}
+
+.pt-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pt-prev { left: 4px; }
+.pt-next { right: 4px; }
+
+@media (min-width: 768px) {
+  .pt-arrow { width: 40px; height: 40px; }
+  .pt-arrow svg { width: 24px; height: 24px; }
+  .pt-prev { left: 8px; }
+  .pt-next { right: 8px; }
+}
+
+.pt-bars {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (min-width: 1024px) {
+  .pt-bars { margin-top: 20px; }
+}
+
+.pt-bar {
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.pt-bar[data-on] {
+  width: 28px;
+  background: var(--ft-violet);
+}
+
+/* No JavaScript: all three texts show, and the arrows and bars, which need the script, hide. */
+.ft:not([data-ft-ready]) .pt-insight {
+  grid-area: auto;
+  visibility: visible;
+  opacity: 1;
+}
+
+.ft:not([data-ft-ready]) .pt-insight + .pt-insight {
+  margin-top: 18px;
+}
+
+.ft:not([data-ft-ready]) .pt-arrow,
+.ft:not([data-ft-ready]) .pt-bars {
+  display: none;
+}
+
+/* ═══ Circles (features/Circles.tsx, features.module.css's Circles rules) ═════════════════════
+   Under 1024px a swipe strip that runs to the frame's edges: each panel is the frame's width less
+   28px a side (up to 340px on phones and 400px on tablets), padded so the first and last can
+   centre too, with dots that are buttons. From 1024px three columns. */
+
+.cc-head {
+  margin-bottom: clamp(20px, 2.6vw, 30px);
+  text-align: center;
+}
+
+/* From 1024px the legend's row (below) stands in for most of this gap, so the panel keeps its
+   height in the frame. */
+@media (min-width: 1024px) {
+  .cc-head {
+    margin-bottom: clamp(12px, 1.2vw, 16px);
+    text-align: left;
+  }
+}
+
+.cc-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: auto;
+  padding-bottom: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.cc-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.cc-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 85vw;
+  max-width: 340px;
+  scroll-snap-align: center;
+}
+
+@media (max-width: 1023px) {
+  .cc-strip {
+    margin-inline: calc(-1 * var(--ft-frame-pad));
+    padding-inline: 28px;
+  }
+}
+
+@supports (width: 1cqw) {
+  @media (max-width: 1023px) {
+    .cc-strip {
+      --cc-w: calc(100cqw + 2 * var(--ft-frame-pad));
+      --panel: min(340px, calc(var(--cc-w) - 56px));
+      padding-inline: calc((var(--cc-w) - var(--panel)) / 2);
+    }
+
+    .cc-strip > * {
+      width: var(--panel);
+      max-width: none;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .cc-strip {
+      --panel: min(400px, calc(var(--cc-w) - 56px));
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .cc-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    padding-bottom: 0;
+    overflow-x: visible;
+    scroll-snap-type: none;
+  }
+
+  .cc-panel {
+    width: 100%;
+    max-width: none;
+    flex-shrink: 1;
+  }
+
+  .cc-dots {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .cc-strip { gap: 32px; }
+}
+
+.cc-widget {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  background: #1b1938;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  user-select: none;
+}
+
+@media (min-width: 768px) {
+  .cc-widget { border-radius: 28px; }
+}
+
+.cc-widget > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.cc-text {
+  margin: 16px 4px 0;
+  font-size: 14px;
+  line-height: 1.625;
+  color: rgba(255, 255, 255, 0.65);
+  text-wrap: pretty;
+}
+
+/* The homepage's 6px gap after the bold lead: a 2px margin and a real space, so the words also
+   read apart when copied or read aloud. */
+.cc-text strong {
+  margin-right: 2px;
+  font-family: var(--ft-head);
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+}
+
+@media (min-width: 768px) {
+  .cc-text { margin-top: 20px; font-size: 15px; }
+  .cc-text strong { font-size: 16px; }
+}
+
+.cc-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.ft:not([data-ft-ready]) .cc-dots {
+  display: none;
+}
+
+.cc-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 999px;
+}
+
+.cc-dot > span {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.cc-dot[aria-current="true"] > span {
+  width: 24px;
+  background: #fff;
+}
+
+/* The drag widget: "What you sent" under "What you see back", split where the handle is (--pos),
+   with their labels in the legend over it (above). PORT: it is also a slider for the keyboard
+   (arrows, Home, End). */
+.cc-drag {
+  container-type: inline-size;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.cc-drag:focus-visible {
+  outline: 2px solid var(--ft-focus);
+  outline-offset: 3px;
+}
+
+.cc-drag-side {
+  position: absolute;
+  inset: 0;
+}
+
+.cc-drag-side > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  pointer-events: none;
+}
+
+.cc-drag-back {
+  overflow: hidden;
+  clip-path: inset(0 0 0 var(--pos, 50%));
+}
+
+/* COURSE: the two labels are a legend over the widget, not pills on the screenshots (the homepage's
+   sat on the screens' own headers, over "Cancel" and "Notifications"). The pills keep the
+   homepage's look and fade as the handle covers their side. Every panel keeps the legend's
+   height free at its top (--cc-legend), so the three squares stay in line. */
+.cc-strip {
+  --cc-legend: 28px;
+}
+
+.cc-panel {
+  position: relative;
+  padding-top: var(--cc-legend);
+}
+
+.cc-legend {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cc-drag-label {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(124, 108, 240, 0.9);
+  box-shadow: 0 4px 14px rgba(124, 108, 240, 0.35);
+  font-family: var(--ft-head);
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+@media (min-width: 1280px) {
+  .cc-drag-label {
+    font-size: 11px;
+  }
+}
+
+.cc-drag-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos, 50%);
+  z-index: 20;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+.cc-drag-handle {
+  position: absolute;
+  top: 50%;
+  left: var(--pos, 50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  translate: -50% -50%;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  transition: scale 0.1s ease;
+}
+
+@media (min-width: 768px) {
+  .cc-drag-handle { width: 40px; height: 40px; }
+}
+
+.cc-drag:active .cc-drag-handle {
+  scale: 1.05;
+}
+
+.cc-drag-handle svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.cc-drag-handle svg + svg {
+  margin-left: -4px;
+}
+
+/* The share demo (SocialSharingAnimationWidget): a 520 x 520 stage scaled to the widget. PORT:
+   the scale is CSS (100cqw over 520px), so it is right before the script runs and without it,
+   and the demo's type is the app's (the site ships Figtree in one weight only). */
+.cc-share {
+  container-type: inline-size;
+}
+
+.ft .v2-social-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 520px;
+  height: 520px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #000;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
+  font-family: var(--ft-ios);
+  line-height: 1.5;
+  color: #fff;
+  transform-origin: top left;
+  scale: var(--cc-scale, 0.65);
+}
+
+@supports (scale: tan(atan2(100cqw, 1px))) {
+  .ft .v2-social-stage {
+    scale: tan(atan2(100cqw, 520px));
+  }
+}
+
+.ft .v2-social-stage .screen1 { position: absolute; inset: 0; background: #000; border-radius: 28px; z-index: 1; }
+.ft .v2-social-stage .s1-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.28); border-radius: 28px; }
+.ft .v2-social-stage .nav-row { display: flex; align-items: center; gap: 10px; padding: 28px 22px 0; position: relative; z-index: 2; }
+.ft .v2-social-stage .nav-btn { height: 46px; border-radius: 23px; background: #232323; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; flex-shrink: 0; }
+.ft .v2-social-stage .nav-back { width: 46px; font-size: 22px; }
+.ft .v2-social-stage .nav-only-me { width: 160px; gap: 7px; font-size: 15px; font-weight: 500; background: #2d2d2d; border: 1.5px solid rgba(255, 255, 255, 0.12); position: relative; transition: border-color 0.15s; }
+.ft .v2-social-stage .nav-only-me.highlighted { border-color: rgba(255, 255, 255, 0.65); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12), 0 0 20px rgba(255, 255, 255, 0.08); }
+.ft .v2-social-stage .lock-icon { width: 14px; height: 14px; position: relative; flex-shrink: 0; }
+.ft .v2-social-stage .lock-icon::before { content: ""; position: absolute; bottom: 0; left: 0; width: 14px; height: 9px; border-radius: 2px; background: rgba(255, 255, 255, 0.9); }
+.ft .v2-social-stage .lock-icon::after { content: ""; position: absolute; top: 0; left: 3px; width: 8px; height: 8px; border: 2px solid rgba(255, 255, 255, 0.9); border-bottom: none; border-radius: 4px 4px 0 0; }
+.ft .v2-social-stage .nav-aa { flex: 1; font-size: 15px; color: rgba(255, 255, 255, 0.7); }
+.ft .v2-social-stage .nav-check { width: 46px; font-size: 18px; }
+.ft .v2-social-stage .sparkles-bar { margin: 14px 22px 0; background: #1c1c1c; border-radius: 22px; padding: 12px 16px; display: flex; align-items: center; gap: 10px; position: relative; z-index: 2; }
+.ft .v2-social-stage .sparkles-icon { font-size: 18px; color: #60a5fa; flex-shrink: 0; }
+.ft .v2-social-stage .sparkles-text { font-size: 13px; color: rgba(255, 255, 255, 0.75); line-height: 1.4; flex: 1; }
+.ft .v2-social-stage .sparkles-close { font-size: 16px; color: rgba(255, 255, 255, 0.4); flex-shrink: 0; }
+.ft .v2-social-stage .journal-content { padding: 28px 22px 0; position: relative; z-index: 2; }
+.ft .v2-social-stage .journal-title { font-size: 52px; font-weight: 700; color: rgba(255, 255, 255, 0.2); margin-bottom: 10px; line-height: 1.5; }
+.ft .v2-social-stage .journal-divider { height: 1px; background: rgba(255, 255, 255, 0.1); margin-bottom: 16px; }
+.ft .v2-social-stage .journal-placeholder { font-size: 24px; color: rgba(255, 255, 255, 0.1); }
+.ft .v2-social-stage .word-count { position: absolute; bottom: 50px; left: 22px; font-size: 18px; color: rgba(255, 255, 255, 0.1); z-index: 2; }
+.ft .v2-social-stage .cursor { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.95); border: 3px solid rgba(255, 255, 255, 0.3); z-index: 10; pointer-events: none; transition: transform 0.12s ease, opacity 0.15s ease; transform: scale(1); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); }
+.ft .v2-social-stage .cursor.clicking { transform: scale(0.7); }
+.ft .v2-social-stage .screen2 { position: absolute; inset: 0; background: #06060f; border-radius: 28px; z-index: 5; transform: translateY(100%); transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1); overflow: hidden; }
+.ft .v2-social-stage .screen2.visible { transform: translateY(0); }
+.ft .v2-social-stage .s2-header { display: flex; align-items: center; padding: 28px 20px 16px; gap: 14px; }
+.ft .v2-social-stage .cancel-btn { background: rgba(255, 255, 255, 0.09); border: 0.75px solid rgba(255, 255, 255, 0.1); border-radius: 18px; padding: 8px 18px; color: rgba(255, 255, 255, 0.75); font-size: 15px; flex-shrink: 0; }
+.ft .v2-social-stage .s2-title { font-size: 17px; font-weight: 600; color: white; flex: 1; text-align: center; margin-right: 60px; }
+.ft .v2-social-stage .search-bar { margin: 0 20px 10px; background: rgba(255, 255, 255, 0.07); border: 0.75px solid rgba(255, 255, 255, 0.08); border-radius: 13px; padding: 11px 16px; display: flex; align-items: center; gap: 10px; }
+.ft .v2-social-stage .search-icon { font-size: 14px; color: rgba(255, 255, 255, 0.3); }
+.ft .v2-social-stage .search-placeholder { font-size: 14px; color: rgba(255, 255, 255, 0.28); }
+.ft .v2-social-stage .s2-subtitle { text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.35); padding: 0 20px 12px; line-height: 1.5; }
+.ft .v2-social-stage .people-list { padding: 0 20px; display: flex; flex-direction: column; gap: 7px; }
+.ft .v2-social-stage .person-row { background: rgba(255, 255, 255, 0.055); border: 0.5px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 11px 14px; display: flex; align-items: center; gap: 12px; transition: background 0.15s; }
+.ft .v2-social-stage .person-row.selected { background: rgba(124, 108, 240, 0.12); border-color: rgba(124, 108, 240, 0.3); }
+.ft .v2-social-stage .avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: white; }
+.ft .v2-social-stage .av-orange { background: radial-gradient(circle at 38% 32%, #ffb347, #e87b2a); }
+.ft .v2-social-stage .av-purple { background: radial-gradient(circle at 38% 32%, #c084fc, #7c3aed); border: 1px solid rgba(140, 110, 240, 0.4); }
+.ft .v2-social-stage .av-gray { background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.1); }
+.ft .v2-social-stage .av-teal { background: radial-gradient(circle at 38% 32%, #67e8f9, #0891b2); }
+.ft .v2-social-stage .av-slate { background: radial-gradient(circle at 38% 32%, #94a3b8, #475569); }
+.ft .v2-social-stage .person-info { flex: 1; }
+.ft .v2-social-stage .person-name { font-size: 15px; font-weight: 600; color: white; line-height: 1.5; }
+.ft .v2-social-stage .person-handle { font-size: 12px; color: rgba(255, 255, 255, 0.38); margin-top: 1px; line-height: 1.5; }
+.ft .v2-social-stage .radio { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.ft .v2-social-stage .radio.checked { background: #7c6cf0; border-color: #7c6cf0; }
+.ft .v2-social-stage .radio.checked::after { content: "\2713"; font-size: 13px; color: white; font-weight: 700; }
+.ft .v2-social-stage .done-btn { margin: 10px 20px 0; background: linear-gradient(180deg, #8b7cf8, #7c6cf0); border-radius: 14px; padding: 15px; text-align: center; font-size: 16px; font-weight: 600; color: white; transition: opacity 0.2s, transform 0.1s; opacity: 0.45; }
+.ft .v2-social-stage .done-btn.active { opacity: 1; }
+.ft .v2-social-stage .done-btn.pressing { transform: scale(0.97); opacity: 0.8; }
+.ft .v2-social-stage .stars { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.ft .v2-social-stage .star { position: absolute; width: 1.5px; height: 1.5px; border-radius: 50%; background: rgba(255, 255, 255, 0.4); }
+.ft .v2-social-stage > * { position: relative; z-index: 1; }
+.ft .v2-social-stage .stars { z-index: 0; }
+.ft .v2-social-stage::after { content: ""; position: absolute; inset: 0; border-radius: 28px; border: 1px solid rgba(255, 255, 255, 0.07); pointer-events: none; z-index: 100; }
+
+/* Reduced motion: the share demo is a still frame, and the small moving parts (the bars, the
+   dots, the handle) jump instead of sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .ft .v2-social-stage .screen2,
+  .ft .v2-social-stage .radio,
+  .ft .v2-social-stage .done-btn,
+  .ft .v2-social-stage .person-row,
+  .pt-bar,
+  .cc-dot > span,
+  .cc-drag-handle {
+    transition: none;
+  }
+}
+
+/* ═══ Arrival: the homepage's fade-up (features.module.css .rise/.part/.late) ═════════════════
+   The script marks a block still below the screen at load "waiting", then "seen" as it arrives;
+   the frame starts a beat after the heading. No mark without JavaScript or with reduced motion. */
+
+@keyframes ftRise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ft [data-ft-reveal="waiting"] {
+    opacity: 0;
+    translate: 0 20px;
+  }
+
+  .ft [data-ft-reveal="seen"] {
+    animation: ftRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ft [data-ft-rise="late"][data-ft-reveal="seen"] {
+    animation-delay: 0.12s;
+  }
+}
+
+/* ═══ Print: all four panels, the drawn galaxy ═══════════════════════════════════════════════ */
+
+@media print {
+  .ft {
+    min-height: 0;
+  }
+
+  .ft .ft-tabs {
+    display: none !important;
+  }
+
+  .ft .ft-panel[data-ft-state] {
+    position: static !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .ft .ft-panel + .ft-panel {
+    margin-top: 40px;
+  }
+
+  .ft .ft-panels {
+    height: auto !important;
+  }
+
+  .gx-live {
+    display: none;
+  }
+
+  .gx-screen[data-live="on"] .gx-drawn {
+    opacity: 1;
+    visibility: visible;
+  }
+}

@@ -1,0 +1,2504 @@
+/* site.css: the Meridian course site (AAT3023 final project).
+ *
+ * The hero, the look-up, the header, the constellations and the framed cards are ported from Jeff's
+ * homepage, journalmeridian.com (Meridian/website/src/galaxy: galaxy.module.css, story.module.css,
+ * features.module.css), with the CSS-module class names kept where they came from, so the two can
+ * be compared rule by rule. The hero parts must stay in this order: A, B, C, D, E, H, F, G (see the
+ * comments). Anything that differs from the homepage is marked PORT; anything new for the course
+ * site is marked COURSE. The features section has its own stylesheet, css/features.css.
+ *
+ * The page, top to bottom: the hero (#top), Watch (#watch: the film and the short), the features
+ * (#features, from css/features.css), the brand story (#story) and the footer (#credits).
+ *
+ * Pitfalls kept from the homepage:
+ * - Nothing that contains .sky, .heroStage or .header may get transform, filter, backdrop-filter,
+ *   perspective, contain or will-change: transform (it would break position: fixed).
+ * - Never put overflow on html and body at the same time, and never make an ancestor of a section a
+ *   scroll container: the scroll-driven animations follow the page's own scroll (scroll(root)).
+ * - The animation shorthand resets animation-timeline and animation-range, so those come after it.
+ * - Use the individual scale and translate properties, as the source does.
+ */
+
+/* ═══ A. Fonts and page base ══════════════════════════════════════════════════════════════════ */
+
+/* PORT: local files with font-display: swap (the page runs offline). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/BricolageGrotesque-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/Figtree-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../fonts/InstrumentSerif-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+/* next/font's metric-matched fallbacks, verbatim from the homepage build */
+@font-face { font-family: "Bricolage Grotesque Fallback"; src: local("Arial"); ascent-override: 88.21%; descent-override: 25.61%; line-gap-override: 0%; size-adjust: 105.43%; }
+@font-face { font-family: "Figtree Fallback"; src: local("Arial"); ascent-override: 94.32%; descent-override: 24.82%; line-gap-override: 0%; size-adjust: 100.72%; }
+@font-face { font-family: "Instrument Serif Fallback"; src: local("Times New Roman"); ascent-override: 117.94%; descent-override: 36.93%; line-gap-override: 0%; size-adjust: 83.94%; }
+
+/* The homepage's tokens (galaxy.module.css .root and tokens.module.css), on :root. */
+:root {
+  --sky-0: #0a0b24;
+  --ink: #f5f3ff;
+  --ink-soft: rgba(236, 233, 255, 0.8);
+  --ink-faint: rgba(236, 233, 255, 0.72);
+  --accent: #cfc8ff;
+  --header-band: rgba(10, 11, 36, 0.95); /* PORT: 0.86 on the homepage; this page's sections land
+                                             right under the header, so less shows through */
+  --hairline: rgba(255, 255, 255, 0.07);
+  --pill: #ffffff;
+  --pill-ink: #17163d;
+  --pill-hover: #ecebff;
+  --frame-top: #23214c;
+  --frame-bottom: #1c1b43;
+  --media-bg: #05040a;
+  --thread: rgba(226, 222, 255, 0.46);
+  --focus: #cfc8ff;
+
+  /* Geometry: the header and where a jump lands under it (html scroll-padding-top). */
+  --header-h: 64px;
+  --land: 72px;
+  --copy-left: clamp(24px, 6.5vw, 120px);
+  /* COURSE: the sections' width, the same for all so their left edges line up. */
+  --content-max: 1320px;
+
+  --font-bricolage: "Bricolage Grotesque", "Bricolage Grotesque Fallback";
+  --font-figtree: "Figtree", "Figtree Fallback";
+  --font-instrument: "Instrument Serif", "Instrument Serif Fallback";
+  --font-head: var(--font-bricolage), sans-serif;
+  --font-body: var(--font-figtree), sans-serif;
+  --font-serif: var(--font-instrument), serif;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-h: 56px;
+    --land: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 76px;
+    --land: 88px;
+  }
+}
+
+/* The parts of Tailwind v4's preflight the homepage relies on */
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+ol, ul { list-style: none; }
+a { color: inherit; text-decoration: inherit; }
+img, svg, video { display: block; vertical-align: middle; }
+img, video { max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; background: none; cursor: pointer; }
+dialog { color: inherit; }
+
+/* Page: body "font-body antialiased"; overscroll shows the sky colour. Keyboard focus, find-in-page
+   and the header's links all land below the fixed header (PORT: source selector is html:has(.root)). */
+html {
+  color-scheme: dark;
+  background-color: var(--sky-0);
+  scroll-padding-top: var(--land);
+}
+
+body {
+  background-color: var(--sky-0);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Only Figtree 400 ships: never fake a bold or an oblique. */
+  font-synthesis: none;
+}
+
+::selection { background-color: rgba(207, 200, 255, 0.35); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* COURSE */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -120px;
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--pill-ink);
+  font: 15px/1.2 var(--font-body);
+}
+
+.skip-link:focus { top: 12px; }
+
+/* ═══ B. Root, stage geometry and layers (galaxy.module.css 20-33, 84-237) ═══════════════════ */
+
+.root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  color: var(--ink);
+  background-color: var(--sky-0);
+  overflow-x: clip; /* PORT: the source sets this via .root:global(.v2-root). Never "hidden". */
+}
+
+.root {
+  /* Wide: as large as the cover box, but small enough that the constellation's highest point
+     (15.3% down the art) stays 24px under the header, and its leftmost point (54% across) leaves
+     the copy column 409px. Never under 56% of the screen's height. */
+  --scene-h: max(
+    56lvh,
+    min(
+      max(100lvh, 56.25vw),
+      (100lvh - var(--header-h) - 24px) / 0.8472,
+      (100vw - var(--copy-left) - 445px) / 0.8172
+    )
+  );
+  /* The copy column's width: up to 36px short of the constellation's leftmost point. */
+  --copy-room: calc(100vw - 0.8172 * var(--scene-h) - var(--copy-left) - 36px);
+}
+
+.sky,
+.heroStage {
+  position: fixed;
+  right: 0;
+  pointer-events: none;
+}
+
+.sky {
+  width: max(100vw, 177.7778lvh);
+  height: max(100lvh, 56.25vw);
+  top: calc(100lvh - max(100lvh, 56.25vw));
+}
+
+.heroStage {
+  width: calc(var(--scene-h) * 1.7778);
+  height: var(--scene-h);
+  top: calc(100lvh - var(--scene-h));
+}
+
+/* Up to 4:5 (phones, tablets held upright) the 9:16 art. */
+@media (max-aspect-ratio: 4/5) {
+  .root {
+    --tall-h: max(100lvh, 177.7778vw);
+    /* Where the copy ends before HeroFit measures it. Overridden for this page's long copy (H). */
+    --copy-bottom: calc(237px + 18.6vw);
+  }
+
+  .sky,
+  .heroStage {
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+    width: max(100vw, 56.25lvh);
+    height: var(--tall-h);
+  }
+
+  .sky {
+    top: calc(100lvh - var(--tall-h));
+  }
+
+  .heroStage {
+    top: clamp(
+      100lvh - var(--tall-h),
+      var(--copy-bottom) + 16px - 0.3943 * var(--tall-h),
+      100lvh - 0.84 * var(--tall-h)
+    );
+  }
+}
+
+@media (max-aspect-ratio: 4/5) and (min-width: 600px) {
+  .root {
+    --copy-bottom: calc(var(--header-h) + 253px);
+  }
+}
+
+/* Without scroll-driven animations (or with reduced motion) the scene scrolls away with the hero;
+   part G pins it instead. Must come after the rule above. */
+.heroStage {
+  position: absolute;
+  z-index: 1;
+}
+
+/* Unpinned, the hill scrolls up over the fixed sky, so its bottom edge fades out. */
+.ground {
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 8%);
+  mask-image: linear-gradient(to top, transparent, #000 8%);
+}
+
+.sky {
+  z-index: 0;
+  background: linear-gradient(180deg, #0a0b24 0%, #15164a 52%, #3d3478 100%);
+}
+
+.layerPicture,
+.layerPicture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.layerPicture {
+  position: absolute;
+  inset: 0;
+}
+
+.layerPicture img {
+  max-width: none;
+  object-fit: cover;
+}
+
+/* Darkens the lilac horizon behind the page once the ground has gone. */
+.skyDeepen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(10, 11, 36, 0.92) 0%,
+    rgba(10, 11, 36, 0.55) 34%,
+    rgba(10, 11, 36, 0) 68%
+  );
+  opacity: 0.7;
+}
+
+/* COURSE (review VIS-1): the plate's brightest stars, dimmed to faint ones so none sits inside a
+   line of text like a dot or an accent. Each disc is the sky's own colour around that star
+   (sampled from art/sky-*.webp), solid to 48% of its radius and fading out, at 82%. The early
+   layer covers the stars under the hero copy from the start; the late one fades in once the hill
+   has gone (part G), so the hero keeps its constellation's stars. Positions are in % of the plate,
+   which the .sky box always matches (16:9 here, 9:16 up to 4:5). */
+.skyHush {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+}
+
+.skyHush-early {
+  background-image:
+    radial-gradient(ellipse 0.576% 1.024% at 17.62% 50.95%, rgb(56 60 120 / 0.82) 0%, rgb(56 60 120 / 0.82) 48%, rgb(56 60 120 / 0) 100%),
+    radial-gradient(ellipse 0.508% 0.903% at 40.53% 26.79%, rgb(28 34 91 / 0.82) 0%, rgb(28 34 91 / 0.82) 48%, rgb(28 34 91 / 0) 100%),
+    radial-gradient(ellipse 0.459% 0.816% at 34.45% 22.81%, rgb(24 29 84 / 0.82) 0%, rgb(24 29 84 / 0.82) 48%, rgb(24 29 84 / 0) 100%),
+    radial-gradient(ellipse 0.459% 0.816% at 31.78% 58.19%, rgb(76 77 138 / 0.82) 0%, rgb(76 77 138 / 0.82) 48%, rgb(76 77 138 / 0) 100%),
+    radial-gradient(ellipse 0.430% 0.764% at 32.03% 65.74%, rgb(95 92 153 / 0.82) 0%, rgb(95 92 153 / 0.82) 48%, rgb(95 92 153 / 0) 100%),
+    radial-gradient(ellipse 0.449% 0.799% at 30.11% 36.73%, rgb(38 43 103 / 0.82) 0%, rgb(38 43 103 / 0.82) 48%, rgb(38 43 103 / 0) 100%),
+    radial-gradient(ellipse 0.469% 0.833% at 14.80% 42.70%, rgb(38 43 97 / 0.82) 0%, rgb(38 43 97 / 0.82) 48%, rgb(38 43 97 / 0) 100%),
+    radial-gradient(ellipse 0.439% 0.781% at 14.25% 61.66%, rgb(68 68 122 / 0.82) 0%, rgb(68 68 122 / 0.82) 48%, rgb(68 68 122 / 0) 100%);
+}
+
+.skyHush-late {
+  background-image:
+    radial-gradient(ellipse 0.508% 0.903% at 57.70% 4.14%, rgb(9 14 58 / 0.82) 0%, rgb(9 14 58 / 0.82) 48%, rgb(9 14 58 / 0) 100%),
+    radial-gradient(ellipse 0.596% 1.059% at 58.96% 22.31%, rgb(24 34 98 / 0.82) 0%, rgb(24 34 98 / 0.82) 48%, rgb(24 34 98 / 0) 100%),
+    radial-gradient(ellipse 0.469% 0.833% at 24.79% 79.75%, rgb(123 109 167 / 0.82) 0%, rgb(123 109 167 / 0.82) 48%, rgb(123 109 167 / 0) 100%),
+    radial-gradient(ellipse 0.586% 1.042% at 54.02% 32.90%, rgb(38 48 122 / 0.82) 0%, rgb(38 48 122 / 0.82) 48%, rgb(38 48 122 / 0) 100%),
+    radial-gradient(ellipse 0.508% 0.903% at 5.00% 40.17%, rgb(30 35 79 / 0.82) 0%, rgb(30 35 79 / 0.82) 48%, rgb(30 35 79 / 0) 100%),
+    radial-gradient(ellipse 0.469% 0.833% at 32.86% 7.65%, rgb(11 16 60 / 0.82) 0%, rgb(11 16 60 / 0.82) 48%, rgb(11 16 60 / 0) 100%),
+    radial-gradient(ellipse 0.518% 0.920% at 71.84% 43.67%, rgb(52 58 125 / 0.82) 0%, rgb(52 58 125 / 0.82) 48%, rgb(52 58 125 / 0) 100%),
+    radial-gradient(ellipse 0.459% 0.816% at 15.48% 14.93%, rgb(13 18 55 / 0.82) 0%, rgb(13 18 55 / 0.82) 48%, rgb(13 18 55 / 0) 100%),
+    radial-gradient(ellipse 0.479% 0.851% at 47.34% 52.06%, rgb(68 70 135 / 0.82) 0%, rgb(68 70 135 / 0.82) 48%, rgb(68 70 135 / 0) 100%),
+    radial-gradient(ellipse 0.488% 0.868% at 84.23% 9.67%, rgb(12 16 60 / 0.82) 0%, rgb(12 16 60 / 0.82) 48%, rgb(12 16 60 / 0) 100%),
+    radial-gradient(ellipse 0.459% 0.816% at 71.84% 15.26%, rgb(17 23 74 / 0.82) 0%, rgb(17 23 74 / 0.82) 48%, rgb(17 23 74 / 0) 100%),
+    radial-gradient(ellipse 0.449% 0.799% at 52.28% 50.47%, rgb(65 68 133 / 0.82) 0%, rgb(65 68 133 / 0.82) 48%, rgb(65 68 133 / 0) 100%),
+    radial-gradient(ellipse 0.469% 0.833% at 90.07% 34.51%, rgb(35 40 97 / 0.82) 0%, rgb(35 40 97 / 0.82) 48%, rgb(35 40 97 / 0) 100%),
+    radial-gradient(ellipse 0.430% 0.764% at 9.74% 17.49%, rgb(13 18 55 / 0.82) 0%, rgb(13 18 55 / 0.82) 48%, rgb(13 18 55 / 0) 100%),
+    radial-gradient(ellipse 0.449% 0.799% at 9.45% 80.48%, rgb(89 84 128 / 0.82) 0%, rgb(89 84 128 / 0.82) 48%, rgb(89 84 128 / 0) 100%),
+    radial-gradient(ellipse 0.410% 0.729% at 71.22% 32.92%, rgb(37 43 104 / 0.82) 0%, rgb(37 43 104 / 0.82) 48%, rgb(37 43 104 / 0) 100%),
+    radial-gradient(ellipse 0.449% 0.799% at 51.94% 2.69%, rgb(10 13 56 / 0.82) 0%, rgb(10 13 56 / 0.82) 48%, rgb(10 13 56 / 0) 100%),
+    radial-gradient(ellipse 0.479% 0.851% at 67.29% 2.38%, rgb(10 12 53 / 0.82) 0%, rgb(10 12 53 / 0.82) 48%, rgb(10 12 53 / 0) 100%),
+    radial-gradient(ellipse 0.449% 0.799% at 49.70% 43.40%, rgb(51 56 122 / 0.82) 0%, rgb(51 56 122 / 0.82) 48%, rgb(51 56 122 / 0) 100%),
+    radial-gradient(ellipse 0.430% 0.764% at 27.09% 10.34%, rgb(12 16 60 / 0.82) 0%, rgb(12 16 60 / 0.82) 48%, rgb(12 16 60 / 0) 100%),
+    radial-gradient(ellipse 0.410% 0.729% at 3.54% 23.22%, rgb(15 18 53 / 0.82) 0%, rgb(15 18 53 / 0.82) 48%, rgb(15 18 53 / 0) 100%),
+    radial-gradient(ellipse 0.420% 0.747% at 48.13% 4.92%, rgb(10 14 58 / 0.82) 0%, rgb(10 14 58 / 0.82) 48%, rgb(10 14 58 / 0) 100%),
+    radial-gradient(ellipse 0.459% 0.816% at 93.77% 54.88%, rgb(66 70 127 / 0.82) 0%, rgb(66 70 127 / 0.82) 48%, rgb(66 70 127 / 0) 100%);
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .skyHush-early {
+    background-image:
+    radial-gradient(ellipse 1.690% 0.951% at 2.88% 25.42%, rgb(25 36 103 / 0.82) 0%, rgb(25 36 103 / 0.82) 48%, rgb(25 36 103 / 0) 100%),
+    radial-gradient(ellipse 1.458% 0.820% at 79.53% 13.29%, rgb(12 16 60 / 0.82) 0%, rgb(12 16 60 / 0.82) 48%, rgb(12 16 60 / 0) 100%),
+    radial-gradient(ellipse 1.366% 0.768% at 41.94% 18.66%, rgb(18 23 76 / 0.82) 0%, rgb(18 23 76 / 0.82) 48%, rgb(18 23 76 / 0) 100%),
+    radial-gradient(ellipse 1.412% 0.794% at 97.25% 37.14%, rgb(36 40 97 / 0.82) 0%, rgb(36 40 97 / 0.82) 48%, rgb(36 40 97 / 0) 100%),
+    radial-gradient(ellipse 1.227% 0.690% at 40.06% 35.61%, rgb(37 43 104 / 0.82) 0%, rgb(37 43 104 / 0.82) 48%, rgb(37 43 104 / 0) 100%),
+    radial-gradient(ellipse 1.389% 0.781% at 28.15% 6.30%, rgb(10 13 53 / 0.82) 0%, rgb(10 13 53 / 0.82) 48%, rgb(10 13 53 / 0) 100%);
+  }
+
+  .skyHush-late {
+    background-image:
+    radial-gradient(ellipse 1.505% 0.846% at 41.96% 45.92%, rgb(52 58 125 / 0.82) 0%, rgb(52 58 125 / 0.82) 48%, rgb(52 58 125 / 0) 100%);
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wideOnly { display: block; }
+.tallOnly { display: none; }
+
+@media (max-aspect-ratio: 4/5) {
+  .wideOnly { display: none; }
+  .tallOnly { display: block; }
+}
+
+/* ═══ C. Trail, constellation and golden star (galaxy.module.css 239-348) ════════════════════ */
+
+.trailGlow {
+  fill: none;
+  stroke: rgba(255, 190, 88, 0.22);
+  stroke-linecap: round;
+}
+
+.trailLine {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.cLine {
+  fill: none;
+  stroke: rgba(214, 224, 255, 0.55);
+  stroke-linecap: round;
+}
+
+.cPoint { fill: #eef2ff; }
+.cHalo { fill: rgba(196, 212, 255, 0.16); }
+
+/* The golden star (HTML, for its radial glow and four-point flare). Three layers, one job each:
+   the outer one fades on the way up, the middle one breathes, the core lights on load. The end
+   star in the footer (COURSE) shares the look under its own class names, so none of the hero's
+   scroll-driven rules reach it. */
+.starSlot {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.starGlow {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+}
+
+.starPulse,
+.end-pulse {
+  position: absolute;
+  inset: 0;
+}
+
+.starCore,
+.end-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fffaf0 0 8%,
+    #ffe3a3 13%,
+    rgba(255, 198, 96, 0.6) 27%,
+    rgba(255, 178, 66, 0.2) 47%,
+    rgba(255, 178, 66, 0) 70%
+  );
+}
+
+.starCore::before,
+.starCore::after,
+.end-core::before,
+.end-core::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+/* The four-point flare: a long horizontal streak and a shorter vertical one. */
+.starCore::before,
+.end-core::before {
+  width: 150px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255, 226, 160, 0) 0%, rgba(255, 238, 196, 0.95) 50%, rgba(255, 226, 160, 0) 100%);
+}
+
+.starCore::after,
+.end-core::after {
+  width: 1.5px;
+  height: 112px;
+  background: linear-gradient(180deg, rgba(255, 226, 160, 0) 0%, rgba(255, 238, 196, 0.95) 50%, rgba(255, 226, 160, 0) 100%);
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .starGlow {
+    left: -21px;
+    top: -21px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .starCore::before { width: 112px; }
+  .starCore::after { height: 84px; }
+}
+
+/* ═══ D. Header (galaxy.module.css 51-60, 350-500) ════════════════════════════════════════════ */
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  background-color: var(--header-band);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.brand {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.logoMark {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.wordmark {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+/* COURSE: in place of the homepage's "Get the app", a quiet course label. */
+.course-label {
+  flex-shrink: 0;
+  padding-left: 20px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-left: auto;
+}
+
+.navLink {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400; /* PORT: 500 on the homepage; only Figtree Regular ships here */
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.navLink:hover,
+.navLink[aria-current] {
+  color: var(--ink);
+}
+
+/* COURSE: the chapter on screen gets a small star under its link. */
+.navLink {
+  position: relative;
+}
+
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(207, 200, 255, 0.9);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.navLink[aria-current]::after { opacity: 1; }
+
+.brand:focus-visible,
+.navLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+@media (max-width: 767px) {
+  .header { padding: 0 16px; }
+  .navLinks { display: none; }
+
+  .course-label {
+    margin-left: auto;
+    padding-left: 0;
+    border-left: 0;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .header { gap: 20px; }
+  .course-label { padding-left: 16px; font-size: 11.5px; letter-spacing: 0.06em; }
+  .navLinks { gap: 18px; }
+}
+
+/* Desktop: the whole header a size up, about a fifth larger. */
+@media (min-width: 1024px) {
+  .header {
+    gap: 32px;
+    padding: 0 32px;
+  }
+
+  .brand { gap: 12px; }
+
+  .logoMark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .wordmark { font-size: 24px; }
+  .course-label { font-size: 13px; }
+  .navLinks { gap: 32px; }
+  .navLink { font-size: 16px; }
+}
+
+/* ═══ E. Hero copy (galaxy.module.css 504-507, 523-581, 639-654) ═════════════════════════════ */
+
+.main {
+  position: relative;
+  z-index: 2;
+}
+
+/* The large viewport, like the scene and the scroll ranges. */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100lvh;
+}
+
+/* Wide screens: a column beside the constellation, each line of the headline on one line, as
+   large as the column allows. COURSE: the headline is the midterm hero's lockup ("Every entry /
+   becomes a star."), so --lead-em is the longer line's width plus 0.05: measured in Chrome,
+   "Every entry" is 5.392em and "becomes a star." 6.900em. */
+.heroCopy {
+  --lead: clamp(44px, min(5.2vw, 9.5lvh, var(--copy-room) / var(--lead-em, 9.3)), 88px);
+  --lead-em: 6.95;
+  position: relative;
+  z-index: 2;
+  box-sizing: content-box;
+  max-width: var(--copy-room);
+  padding: calc(var(--header-h) + 14vh) 0 64px var(--copy-left);
+}
+
+.heroTitle {
+  margin: 0;
+  font-weight: 700;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgba(6, 6, 24, 0.45);
+}
+
+.heroLead {
+  display: block;
+  font-family: var(--font-head);
+  font-size: var(--lead);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+/* COURSE: the accent word inside the line (the homepage's .heroAccent, as one word), set a touch
+   larger, as in the midterm lockup, so the serif's smaller x-height doesn't shrink it. */
+.heroAccentWord {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+
+.heroSub {
+  margin: 24px 0 0;
+  max-width: 30em;
+  font-family: var(--font-body);
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-shadow: 0 1px 16px rgba(6, 6, 24, 0.5);
+  text-wrap: pretty; /* COURSE: a longer subline than the homepage's; no one-word last line */
+}
+
+/* COURSE: byline and the hero's own AI credit, small, under the subline. */
+.heroByline {
+  margin: 18px 0 0;
+  font-family: var(--font-body);
+  font-size: clamp(14px, 1.05vw, 16px);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-shadow: 0 1px 16px rgba(6, 6, 24, 0.5);
+}
+
+.heroNote {
+  margin: 10px 0 0;
+  max-width: 34em;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-faint);
+  text-shadow: 0 0 3px rgba(6, 6, 24, 0.7), 0 1px 14px rgba(6, 6, 24, 0.6);
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .heroCopy {
+    /* Small enough at 320px wide (iPhone Display Zoom) to keep each line on one line. */
+    --lead: clamp(30px, 9.4vw, 52px);
+    box-sizing: border-box;
+    max-width: none;
+    padding: calc(var(--header-h) + 22px) 22px 40px;
+  }
+
+  .heroSub {
+    margin-top: 14px;
+    max-width: 30ch;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .heroByline { margin-top: 12px; font-size: 14px; }
+  .heroNote { font-size: 12.5px; }
+}
+
+/* COURSE (review VIS-2): this hero's copy runs three lines longer than the homepage's, so on
+   16:10 and shorter screens it starts higher, and its last line stays clear of her knee. */
+@media (min-aspect-ratio: 4/5) and (max-height: 920px) {
+  .heroCopy { padding-top: calc(var(--header-h) + 9vh); }
+}
+
+/* ═══ H. Long copy (galaxy.module.css 772-838) ════════════════════════════════════════════════
+   The course hero carries a longer subline plus a byline and an AI credit, so the page runs in the
+   homepage's long-copy mode (data-long-copy on .root, as /lp/identity does). On phones the scene
+   follows the copy instead of pinning; everywhere the sky starts as deep as the still frame (G). */
+@media (max-aspect-ratio: 4/5) {
+  /* PORT: re-derived for this copy. HeroFit measured its end at 369px (320 wide) and 331px (599
+     wide); the line through them, rounded up, is never above the real end (361 vs 337 at 375). */
+  .root[data-long-copy] { --copy-bottom: calc(416px - 13.6vw); }
+  .root[data-long-copy] .heroSub { max-width: none; }
+
+  .root[data-long-copy] .heroStage {
+    position: absolute;
+    top: calc(var(--copy-bottom) + 16px - 0.3943 * var(--tall-h));
+  }
+
+  .root[data-long-copy] .hero {
+    min-height: calc(var(--copy-bottom) + 16px + 0.4457 * var(--tall-h));
+    overflow: clip;
+  }
+
+  .root[data-long-copy] :is(.ground, .trailGroup, .constellationGroup, .starGlow) { animation: none; }
+
+  .root[data-long-copy] .ground {
+    -webkit-mask-image: linear-gradient(to top, transparent 16%, #000 24%);
+    mask-image: linear-gradient(to top, transparent 16%, #000 24%);
+  }
+}
+
+@media (max-aspect-ratio: 4/5) and (min-width: 600px) {
+  /* Measured 339px at 768 x 1024 (header 64px). */
+  .root[data-long-copy] { --copy-bottom: calc(var(--header-h) + 278px); }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 4/5) {
+  .root[data-long-copy] .heroSub {
+    text-shadow: 0 0 3px rgba(6, 6, 24, 0.85), 0 1px 16px rgba(6, 6, 24, 0.5);
+  }
+}
+
+/* ═══ F. Load sequence and breathing (galaxy.module.css 840-971) ═════════════════════════════ */
+
+@keyframes trailDraw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ignite {
+  0% { opacity: 0; scale: 0.2; }
+  55% { opacity: 1; scale: 1.22; }
+  100% { opacity: 1; scale: 1; }
+}
+
+/* A star at rest is at full glow; each breath dims it a little and draws its halo in. */
+@keyframes starBreathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes haloBreathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 0.78; }
+}
+
+@keyframes goldBreathe {
+  0%, 100% { opacity: 1; scale: 1; }
+  50% { opacity: 0.82; scale: 0.9; }
+}
+
+@keyframes flareBreathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* On load, once: the trail draws up from her phone, the star lights, its lines connect. Then,
+   from 2.2s, the golden star and the four it joins breathe, each on its own cycle. */
+@media (prefers-reduced-motion: no-preference) {
+  .trailLine,
+  .trailGlow {
+    stroke-dasharray: 1;
+    animation: trailDraw 1.05s cubic-bezier(0.45, 0.05, 0.25, 1) 0.3s both;
+  }
+
+  .starCore {
+    animation: ignite 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 1.2s both;
+  }
+
+  .cLine {
+    stroke-dasharray: 1;
+    animation: trailDraw 0.6s ease-out 1.6s both;
+  }
+
+  .cPoint {
+    animation: fadeIn 0.5s ease-out 1.45s both;
+  }
+
+  .cHalo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      fadeIn 0.5s ease-out 1.45s both,
+      haloBreathe var(--breath-dur, 5s) ease-in-out var(--breath-delay, 2.4s) infinite;
+  }
+
+  .cStar {
+    animation: starBreathe var(--breath-dur, 5s) ease-in-out var(--breath-delay, 2.4s) infinite;
+  }
+
+  .starPulse {
+    animation: goldBreathe 5.8s ease-in-out 2.2s infinite;
+  }
+
+  .starCore::before,
+  .starCore::after {
+    animation: flareBreathe 5.8s ease-in-out 2.2s infinite;
+  }
+}
+
+/* ═══ G. The look-up (galaxy.module.css 973-1138) ═════════════════════════════════════════════ */
+
+@keyframes groundSink {
+  0% { translate: 0 0; scale: 1; opacity: 1; visibility: visible; }
+  70% { opacity: 0.55; }
+  99% { visibility: visible; }
+  100% { translate: 0 16%; scale: 1.04; opacity: 0; visibility: hidden; }
+}
+
+@keyframes trailRetract {
+  from { opacity: 1; scale: 1; }
+  to { opacity: 0; scale: 0; }
+}
+
+/* Hidden at the very end too, so the breathing stars stop painting once they're gone. */
+@keyframes fadeAway {
+  0% { opacity: 1; visibility: visible; }
+  99% { visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes headerSolid {
+  from {
+    background-color: rgba(10, 11, 36, 0);
+    border-bottom-color: rgba(255, 255, 255, 0);
+  }
+
+  to {
+    background-color: rgba(10, 11, 36, 0.95); /* PORT: 0.86, as --header-band */
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+  }
+}
+
+@keyframes deepen {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes deepenFromStill {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+/* The look-up, tied to scroll position. Ranges are distances scrolled from the top. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .heroStage {
+      position: fixed;
+    }
+
+    /* Solid as soon as the copy starts to pass under it. */
+    .header {
+      animation: headerSolid linear both;
+      animation-timeline: scroll(root);
+      animation-range: 4vh 16vh;
+    }
+
+    .skyDeepen {
+      animation: deepen linear both;
+      animation-timeline: scroll(root);
+      animation-range: 30vh 100vh;
+    }
+
+    /* On short or very wide screens the copy's lower lines sit on the bright horizon. */
+    @media (max-height: 760px) and (min-aspect-ratio: 4/5), (min-aspect-ratio: 2/1) {
+      .skyDeepen {
+        animation-name: deepenFromStill;
+      }
+    }
+
+    /* With long copy the sky always starts as deep as the still frame. */
+    .root[data-long-copy] .skyDeepen {
+      animation-name: deepenFromStill;
+    }
+
+    /* COURSE: the late hush comes in with the first section's sky, once the hill has gone. */
+    .skyHush-late {
+      animation: skyAfterHill linear both;
+      animation-timeline: scroll(root);
+      animation-range: 36vh 46vh;
+    }
+
+    /* Gone before the next section's heading reaches where she lay. PORT: 18vh 56vh on the
+       homepage, whose next heading sits lower (a centred story section). Watch's heading enters
+       at about 36vh of scroll, so the hill sinks between the trail's retreat (22vh) and then. */
+    .ground {
+      -webkit-mask-image: none;
+      mask-image: none;
+      transform-origin: 72% 80%;
+      animation: groundSink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 22vh 36vh;
+    }
+
+    /* The trail pulls back up into the star before the ground starts to move. */
+    .trailGroup {
+      transform-box: view-box;
+      animation: trailRetract linear both;
+      animation-timeline: scroll(root);
+      animation-range: 2vh 22vh;
+    }
+
+    /* The constellation and its golden star fade together as the ground goes (PORT: 34vh 58vh on
+       the homepage, see .ground). */
+    .constellationGroup,
+    .starGlow {
+      animation: fadeAway linear both;
+      animation-timeline: scroll(root);
+      animation-range: 24vh 36vh;
+    }
+
+    @media (max-aspect-ratio: 4/5) {
+      /* The copy starts 22px under the header here. */
+      .header {
+        animation-range: 0px 22px;
+      }
+
+      .ground {
+        animation-range: 10vh 40vh;
+      }
+
+      .trailGroup {
+        animation-range: 1vh 16vh;
+      }
+
+      .constellationGroup,
+      .starGlow {
+        animation-range: 24vh 46vh;
+      }
+    }
+  }
+}
+
+/* ═══ Constellations (story.module.css, shared by every section's sky) ═══════════════════════════ */
+
+.tone-amber  { --line: rgba(255, 206, 150, 0.7);  --star: #ffe6c2; --halo: rgba(255, 196, 120, 0.18); --label: rgba(255, 222, 184, 0.92); }
+.tone-rose   { --line: rgba(255, 170, 200, 0.7);  --star: #ffe2ec; --halo: rgba(255, 150, 188, 0.18); --label: rgba(255, 208, 226, 0.92); }
+.tone-violet { --line: rgba(194, 158, 255, 0.74); --star: #ece0ff; --halo: rgba(172, 132, 255, 0.2);  --label: rgba(220, 202, 255, 0.94); }
+.tone-blue   { --line: rgba(172, 200, 255, 0.7);  --star: #e1eaff; --halo: rgba(160, 190, 255, 0.18); --label: rgba(206, 222, 255, 0.92); }
+/* COURSE: two more on the same recipe, the app's teal and the hero star's gold. */
+.tone-teal   { --line: rgba(150, 228, 214, 0.7);  --star: #dcfaf3; --halo: rgba(130, 220, 200, 0.18); --label: rgba(196, 242, 232, 0.92); }
+.tone-gold   { --line: rgba(255, 216, 132, 0.72); --star: #fff2d1; --halo: rgba(255, 200, 100, 0.2);  --label: rgba(255, 230, 180, 0.94); }
+
+.cst-line { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
+.cst-halo { fill: var(--halo); }
+.cst-core { fill: var(--star); }
+
+.cst-star,
+.cst-halo,
+.cst-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cst-label {
+  fill: var(--label);
+  font-family: var(--font-body);
+  font-weight: 400; /* PORT: 600 on the homepage; only Figtree Regular ships, as in the film */
+  letter-spacing: 0.01em;
+}
+
+.cst-thread { fill: none; stroke: var(--thread); stroke-width: 1.4; stroke-linecap: round; }
+.cst-spark { opacity: 0; }
+.cst-glow-core { stop-color: var(--star); stop-opacity: 0.5; }
+.cst-glow-mid  { stop-color: var(--star); stop-opacity: 0.2; }
+.cst-glow-edge { stop-color: var(--star); stop-opacity: 0; }
+
+@keyframes starLight {
+  0% { opacity: 0; scale: 0.3; }
+  60% { opacity: 1; scale: 1.15; }
+  100% { opacity: 1; scale: 1; }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes spark {
+  0% { opacity: 0; scale: 0.7; }
+  30% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1.12; }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 1; scale: 1; }
+  50% { opacity: 0.6; scale: 1.15; }
+}
+
+/* COURSE: a star list's line drawing down to the next star. */
+@keyframes linkDraw {
+  from { clip-path: inset(-4px -4px 100% -4px); }
+  to { clip-path: inset(-4px); }
+}
+
+/* The reveal. The HTML carries no mark, so without JavaScript (or with reduced motion) every sky
+   simply shows, finished. js/site.js marks a sky still below the screen "waiting", then "seen". */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .cst-sky[data-reveal="waiting"] .cst-star,
+  .cst-sky[data-reveal="waiting"] .cst-label { opacity: 0; }
+
+  .cst-sky[data-reveal] .cst-line { stroke-dasharray: 1; }
+
+  .cst-sky[data-reveal="waiting"] .cst-line { stroke-dashoffset: 1; }
+
+  .cst-sky[data-reveal="seen"] .cst-star { animation: starLight 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--t) both; }
+  .cst-sky[data-reveal="seen"] .cst-line { animation: draw 0.36s ease-in-out var(--t) both; }
+  .cst-sky[data-reveal="seen"] .cst-label { animation: fadeUp 0.6s ease-out var(--t) both; }
+  .cst-sky[data-reveal="seen"] .cst-breathe { animation: breathe var(--breath-dur) ease-in-out var(--breath-at) infinite; }
+}
+
+/* The first section's sky only shows once the hill has gone, so scrolling back up never lays the
+   lit sky over the fading hill (the homepage's skyAfterHill). */
+@keyframes skyAfterHill {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .chapter-first .chapter-sky {
+      animation: skyAfterHill linear both;
+      animation-timeline: scroll(root);
+      animation-range: 36vh 46vh; /* PORT: 54vh 64vh on the homepage, with its slower hill (G) */
+    }
+  }
+}
+
+/* ═══ The threads between sections (COURSE, after the story brief) ════════════════════════════
+   One SVG over the whole page, in CSS px, between the fixed sky and the sections, so sparks glow
+   behind the stars and threads pass behind cards. js/site.js writes each path, its dashes and the
+   scroll range it draws over (--s0, --s1). */
+.ch-threads {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ch-threads [data-draw] .cst-thread { stroke-dashoffset: 1; }
+  .ch-threads [data-joined] .cst-spark { animation: spark 1.6s ease-out both; }
+}
+
+/* The small star a thread leaves from when it starts under a block (js/site.js .ch-from): it
+   lights as the thread sets out, and without the scroll-driven draw it simply shows. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ch-threads [data-draw] .cst-thread {
+      animation: draw linear both;
+      animation-timeline: scroll(root);
+      animation-range: var(--s0) var(--s1);
+    }
+
+    .ch-threads [data-draw] .ch-from {
+      animation: fadeIn linear both;
+      animation-timeline: scroll(root);
+      animation-range: var(--s0) calc(var(--s0) + 40px);
+    }
+  }
+}
+
+/* Without scroll-driven animations a thread draws on a timer once its second sky lights. */
+@supports not (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ch-threads [data-draw][data-lit] .cst-thread { animation: draw 0.8s ease-in-out 0.2s both; }
+    .ch-threads [data-draw]:not([data-lit]) .ch-from { opacity: 0; }
+    .ch-threads [data-draw][data-lit] .ch-from { animation: fadeIn 0.4s ease-out both; }
+  }
+}
+
+/* ═══ Sections (the story brief's chapter pattern, as .chapter) ═══════════════════════════════
+   A section is at least the screen's height under the header, so a glide that lands on its top
+   shows it whole. Each has a constellation (.chapter-sky) placed in open sky, so the threads
+   between sections only ever cross open sky. Watch and the story set their own layouts
+   below; the features section (.ft) is laid out in css/features.css, on the same width,
+   padding and z-index, with its sky (.ft-sky) between its heading and its tab bar. */
+.chapter {
+  position: relative;
+  z-index: 2;
+  min-height: calc(100svh - var(--land));
+  display: grid;
+  align-items: center;
+  padding: clamp(32px, 6vh, 72px) var(--copy-left);
+}
+
+.chapter-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "sky" "text" "card";
+  row-gap: 28px;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.chapter-sky { grid-area: sky; justify-self: start; --u: 0.85px; }
+.chapter-text { grid-area: text; }
+.chapter-card { grid-area: card; margin: 0; }
+.chapter-extra { grid-area: extra; }
+
+/* Each compact sky is drawn at one scale for all (--u px per sky unit), as wide as its own shape
+   and name (--w on the svg). */
+.cst-svg {
+  display: block;
+  width: calc(var(--w) * var(--u));
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.cst-svg .cst-label { font-size: 17px; }
+
+.chapter-eyebrow,
+.card-eyebrow {
+  margin: 0 0 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400; /* PORT: 600 on the homepage */
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.chapter-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(28px, 3.4vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.chapter-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.chapter-body {
+  margin: 16px 0 0;
+  max-width: 48ch; /* PORT: 40ch on the homepage; these bodies run a sentence longer */
+  font-family: var(--font-body);
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.card-note {
+  margin: 12px 4px 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+.card-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* COURSE (review VIS-6): from 768px each section ends at least a header's height below its last
+   block, so at the next section's landing nothing of this one shows through the header. */
+@media (min-width: 768px) {
+  .chapter { padding-bottom: max(clamp(32px, 6vh, 72px), var(--land) + 16px); }
+}
+
+/* Phones: sections run at their own height, as the homepage's story does under 768px. */
+@media (max-width: 767px) {
+  .chapter {
+    min-height: auto;
+    padding: 56px 22px;
+  }
+
+  .chapter-inner { row-gap: 24px; }
+}
+
+@media (min-width: 1024px) {
+  .chapter-inner {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    grid-template-areas: "text sky" "card sky";
+    column-gap: clamp(40px, 5.5vw, 88px);
+    row-gap: clamp(20px, 2.2vw, 32px);
+  }
+
+  .chapter-sky {
+    --u: 0.8px;
+    justify-self: center;
+    align-self: center;
+  }
+}
+
+@media (min-width: 1280px) {
+  .chapter-sky { --u: 1px; }
+}
+
+/* The first section keeps the homepage story's open sky above it: the heading only rises in once
+   the ground has gone (story.module.css .story: margin-top 18vh, padding-top 16vh). Where it lands
+   is set with its layout (Watch, below). */
+.chapter-first {
+  margin-top: 18vh;
+  padding-top: 16vh;
+}
+
+@media (max-width: 767px) {
+  .chapter-first {
+    margin-top: 24vh;
+    padding-top: 14vh;
+    scroll-margin-top: 0px;
+  }
+}
+
+/* ═══ Fade-ups (features.module.css .rise/.part/.late) ════════════════════════════════════════ */
+
+@keyframes featureRise {
+  from { opacity: 0; translate: 0 20px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rise[data-reveal="waiting"],
+  .part[data-reveal="waiting"] { opacity: 0; translate: 0 20px; }
+
+  .rise[data-reveal="seen"],
+  .part[data-reveal="seen"] { animation: featureRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+  .late[data-reveal="seen"] { animation-delay: 0.12s; }
+}
+
+/* ═══ Star lists (COURSE): a constellation whose stars each carry a line of text ══════════════
+   The brand story's five beats. Each star is HTML; the line down to the next star is
+   a small SVG stretched over the gap (its x in px, its y in percent), so the list needs no script
+   to draw and fits any text length. --x is the star's place in its 56px lane. */
+.starlist {
+  --lane: 56px;
+  --gap: 20px;
+  --y0: 10px;
+  width: 100%;
+}
+
+.starlist-items {
+  display: grid;
+  row-gap: var(--gap);
+  margin: 0;
+  padding: 0;
+}
+
+.starlist-item {
+  position: relative;
+  padding-left: var(--lane);
+}
+
+.starlist-star {
+  position: absolute;
+  left: var(--x);
+  top: var(--y0);
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+}
+
+.starlist-star.is-bright { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+.starlist-star.is-faint { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+
+.starlist-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--halo);
+}
+
+.starlist-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--star);
+}
+
+.is-bright .starlist-core { width: 9.6px; height: 9.6px; }
+.is-faint .starlist-core { width: 6.4px; height: 6.4px; }
+
+.starlist-link {
+  position: absolute;
+  left: 0;
+  top: var(--y0);
+  z-index: 0;
+  width: var(--lane);
+  height: calc(100% + var(--gap));
+  overflow: visible;
+}
+
+.starlist-link line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.starlist-label {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.starlist-line {
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: clamp(15px, 1.15vw, 16.5px);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.starlist-name {
+  margin: 20px 0 0 var(--lane);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--label);
+}
+
+.starlist-halo { transform-origin: center; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .starlist[data-reveal="waiting"] .starlist-star,
+  .starlist[data-reveal="waiting"] .starlist-text,
+  .starlist[data-reveal="waiting"] .starlist-name { opacity: 0; }
+
+  .starlist[data-reveal="waiting"] .starlist-link { clip-path: inset(-4px -4px 100% -4px); }
+
+  .starlist[data-reveal="seen"] .starlist-star { animation: starLight 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--t) both; }
+  .starlist[data-reveal="seen"] .starlist-text { animation: fadeUp 0.6s ease-out calc(var(--t) + 0.1s) both; }
+  .starlist[data-reveal="seen"] .starlist-link { animation: linkDraw 0.42s ease-in-out calc(var(--t) + 0.22s) both; }
+  .starlist[data-reveal="seen"] .starlist-name { animation: fadeUp 0.6s ease-out 2.5s both; }
+  .starlist[data-reveal="seen"] .starlist-breathe { animation: breathe var(--breath-dur) ease-in-out var(--breath-at) infinite; }
+}
+
+@media (min-width: 1024px) {
+  .starlist.chapter-sky {
+    justify-self: stretch;
+  }
+}
+
+/* ═══ 2. Watch: the film and the short (COURSE) ═══════════════════════════════════════════════
+   One composition on the sky, not a card: from 1024px the film, then the short's phone standing
+   over the film's lower right corner (a quarter of the phone's width over the picture, its foot
+   level with the strip of scenes under the film); stacked under 1024px. The film's height (H) is
+   as large as the row's width allows and small enough that the heading, the film and the strip
+   under it fit under the header; the phone is --k of it. A second short is a second
+   <figure class="reel">: --reels counts them, it stands beside the first, and the film gives up
+   the width. */
+.chapter-watch {
+  --sec-pad: clamp(20px, 3.4vh, 40px);
+  --row-gap: clamp(16px, 2.4vh, 28px);
+  min-height: auto;
+  padding-bottom: max(var(--sec-pad), var(--land) + 16px);
+  /* The keys and the header's link land with the heading this far under the header; the 16vh of
+     open sky above it is for the look-up only. */
+  scroll-margin-top: calc(var(--sec-pad) - 16vh);
+}
+
+.chapter-watch .chapter-inner {
+  grid-template-areas: "sky" "text" "media";
+}
+
+.chapter-watch .chapter-body { max-width: 62ch; }
+
+.watch-media {
+  --gap: clamp(20px, 2.6vw, 40px);
+  --thumb-h: 64px;
+  --reels: 1;
+  grid-area: media;
+  display: grid;
+  gap: 32px;
+}
+
+.watch-media:has(.reel + .reel) { --reels: 2; }
+
+@media (min-width: 1024px) {
+  .chapter-watch .chapter-inner {
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "text sky" "media media";
+    column-gap: 40px;
+    row-gap: var(--row-gap);
+    align-items: end;
+  }
+
+  .chapter-watch .chapter-sky {
+    --u: 0.74px;
+    justify-self: end;
+    align-self: end;
+  }
+
+  .watch-media {
+    --thumb-h: clamp(52px, 7.4vh, 84px);
+    /* The row under the film: the scenes, or the caption's three lines if they are taller. */
+    --under: max(var(--thumb-h), 61px);
+    /* The heading's height, eyebrow to body, at these widths (one line of title, one of body). */
+    --head: 140px;
+    /* The phone's height as a share of the film's. */
+    --k: 0.9;
+    /* Film (16:9) plus each phone (286 x 584), less the quarter of the first that sits over the
+       film, plus the gap between two phones. */
+    --h-by-w: calc((100cqw - (var(--reels) - 1) * var(--gap)) / (1.7778 + 0.4897 * var(--k) * (var(--reels) - 0.25)));
+    --h-by-h: calc(100svh - var(--land) - var(--sec-pad) - var(--head) - var(--row-gap) - 14px - var(--under) - 20px);
+    --H: max(280px, min(var(--h-by-w), var(--h-by-h)));
+    --overlap: calc(var(--H) * var(--k) * 0.4897 / 4);
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+  }
+
+  .watch-film {
+    flex: none;
+    width: calc(var(--H) * 16 / 9);
+  }
+
+  /* The phone stands in front of the film; the strip of scenes ends before it. */
+  .watch-reels {
+    position: relative;
+    z-index: 1;
+    margin-left: calc(-1 * var(--overlap));
+  }
+
+  .film-under { padding-right: calc(var(--overlap) + 20px); }
+}
+
+/* Narrower or shorter windows: the caption's AI note takes two lines (the caption column is under
+   about 430px there), so the row under the film is four lines tall. */
+@media (min-width: 1024px) and (max-width: 1379px), (min-width: 1024px) and (max-height: 879px) {
+  .watch-media { --under: max(var(--thumb-h), 80px); }
+}
+
+/* Short windows (a 720p projector): the film is too small to share its width with the phone's
+   foot and the row under it, so the phone stands on the film's bottom edge, its caption beside
+   it, and the row under the film runs under the phone too. (One short only: a second phone would
+   sit where the caption goes.) */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .watch-media:not(:has(.reel + .reel)) {
+    --k: 0.8;
+    align-items: flex-start;
+  }
+
+  .watch-media:not(:has(.reel + .reel)) .watch-reels { margin-top: calc(var(--H) * (1 - var(--k))); }
+
+  .watch-media:not(:has(.reel + .reel)) .film-under {
+    padding-right: 0;
+    margin-right: calc(-3 * var(--overlap));
+  }
+
+  .watch-media:not(:has(.reel + .reel)) .reel-caption {
+    position: absolute;
+    left: calc(100% + 14px);
+    bottom: 0;
+    width: 150px;
+    margin: 0;
+    text-align: left;
+  }
+}
+
+/* The film: no card (the page frames only the features, as the homepage does), just the picture
+   on the sky with the framed card's edge and shadow, playing its muted loop in place. */
+.film-card {
+  isolation: isolate;
+  container-type: inline-size;
+  margin: 0;
+}
+
+.film-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(12px, 1.4vw, 20px);
+  background: var(--media-bg);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 40px 100px -20px rgba(0, 0, 0, 0.55),
+    0 18px 40px -16px rgba(0, 0, 0, 0.4);
+}
+
+.film-loop {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--media-bg);
+}
+
+/* The homepage's white store pill, as the film's play button. */
+.play-film {
+  position: absolute;
+  left: clamp(10px, 2cqw, 18px);
+  bottom: clamp(10px, 2cqw, 18px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px 8px 8px;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--pill-ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.2;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+  transition: background-color 0.2s ease, translate 0.2s ease;
+}
+
+.play-film:hover {
+  background: var(--pill-hover);
+  translate: 0 -1px;
+}
+
+.play-film:focus-visible { outline-offset: 4px; }
+
+.play-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pill-ink);
+}
+
+.play-icon svg {
+  width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  fill: #fff;
+}
+
+.play-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.play-meta {
+  font-size: 12px;
+  color: #4b4876;
+}
+
+@container (max-width: 460px) {
+  .play-film {
+    gap: 9px;
+    padding: 5px 14px 5px 5px;
+    font-size: 13.5px;
+  }
+
+  .play-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .play-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .play-meta { font-size: 11px; }
+}
+
+/* Pause and play a loop in place: a small round button. It shows once its loop has played, and
+   from the start with reduced motion (nothing plays on its own then, so it is how to start the
+   loop); while the loop plays, only on hover or focus. */
+.loop-toggle {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(10, 11, 36, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  opacity: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.loop-toggle:hover { background: rgba(10, 11, 36, 0.85); }
+
+.loop-toggle:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.loop-toggle[data-state="paused"],
+.film-stage:hover .loop-toggle,
+.reel:hover .loop-toggle { opacity: 1; }
+
+.loop-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.loop-icon::before {
+  content: "";
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-left: 12px solid #fff;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+
+.loop-toggle[data-state="playing"] .loop-icon::before {
+  width: 12px;
+  height: 14px;
+  margin-left: 0;
+  border: 0;
+  background: linear-gradient(90deg, #fff 0 34%, transparent 34% 66%, #fff 66%);
+}
+
+.loop-corner {
+  top: clamp(8px, 1.6cqw, 14px);
+  right: clamp(8px, 1.6cqw, 14px);
+}
+
+/* Under the film: its title and runtime, and a slim strip of three of its scenes. */
+.film-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 14px;
+}
+
+.film-caption {
+  flex: 1 1 14em;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+.film-runtime {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.film-name {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.2em;
+}
+
+.loop-note,
+.film-ai {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+
+.scenes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.scene {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: var(--media-bg);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scene:hover img { scale: 1.05; }
+.scene:focus-visible { outline-offset: 3px; }
+
+.scene-day {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(10, 11, 36, 0.72);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+@media (min-width: 1024px) {
+  .film-under { flex-wrap: nowrap; }
+
+  .scenes {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    width: auto;
+  }
+
+  .scene { height: var(--thumb-h); }
+}
+
+/* The short: the homepage's phone shell, playing like a reel. The screen loops muted in place;
+   a click or tap opens the short with sound in the viewer, as tall as the screen allows. */
+.watch-reels {
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.reel {
+  --fit: 0.72;
+  position: relative;
+  flex: none;
+  width: calc(286px * var(--fit));
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .reel { --fit: 0.8; }
+}
+
+@supports (scale: tan(atan2(100px, 1px))) {
+  @media (min-width: 1024px) {
+    .reel { --fit: tan(atan2(var(--H) * var(--k), 584px)); }
+  }
+}
+
+.reel-link {
+  display: block;
+  border-radius: calc(48px * var(--fit));
+}
+
+.reel-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
+}
+
+.reel .phone-box {
+  display: block;
+  width: calc(286px * var(--fit));
+  height: calc(584px * var(--fit));
+}
+
+.reel .phone {
+  display: block;
+  margin-left: calc(3px * var(--fit));
+  scale: var(--fit);
+  transform-origin: 0 0;
+}
+
+.reel .phone-screen { display: block; }
+
+.reel-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  z-index: 46;
+  translate: -50% 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(10, 11, 36, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 17px;
+  line-height: 1.2;
+  color: #fff;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.reel-link:hover .reel-hint,
+.reel-link:focus-visible .reel-hint { background: rgba(10, 11, 36, 0.88); }
+
+/* Until the short is cut, its slot reads as coming: the placeholder still is dimmed, and the hint
+   is a label in the film's story-card type (Bricolage Grotesque Bold in near white, like its "Day
+   40" cards) in the middle of the screen, not a pill. Removing data-placeholder from the figure
+   undoes both. */
+.reel[data-placeholder] .reel-media { filter: brightness(0.5); }
+
+.reel[data-placeholder] .reel-hint,
+.reel[data-placeholder] .reel-link:hover .reel-hint,
+.reel[data-placeholder] .reel-link:focus-visible .reel-hint {
+  top: 50%;
+  bottom: auto;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #f2f4ff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+}
+
+.reel-toggle {
+  top: calc(20px * var(--fit) + 8px);
+  right: calc(16px * var(--fit) + 4px);
+}
+
+/* Above the phone, which is scaled and so paints over the flow: its drop shadow would dim the
+   caption's first line. */
+.reel-caption {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.reel-note {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+  text-wrap: balance;
+}
+
+/* The homepage's phone shell (Phones.tsx GalaxyPhone). PORT: 280 x 584, an iPhone 17 Pro's
+   71.9 x 150 mm, where the homepage's shell is 280 x 580, with the 17 Pro's buttons: Action
+   button and volume on the left, side button and Camera Control on the right. */
+.phone {
+  position: relative;
+  width: 280px;
+  height: 584px;
+  border-radius: 48px;
+  background-color: #111;
+  box-shadow:
+    inset 0 0 0 2px #52525b,
+    inset 0 0 0 7px #000,
+    0 40px 80px -15px rgba(0, 0, 0, 0.9),
+    0 15px 25px -5px rgba(0, 0, 0, 0.7);
+  print-color-adjust: exact;
+}
+
+.phone-btn {
+  position: absolute;
+  z-index: 0;
+  width: 3px;
+  background: linear-gradient(90deg, #404040 0%, #171717 100%);
+  box-shadow:
+    -2px 0 5px rgba(0, 0, 0, 0.8),
+    inset -1px 0 1px rgba(255, 255, 255, 0.15),
+    inset 1px 0 2px rgba(0, 0, 0, 0.8);
+  border-left: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.phone-btn.is-action { left: -3px; top: 118px; height: 26px; border-radius: 6px 0 0 6px; }
+.phone-btn.is-up     { left: -3px; top: 162px; height: 45px; border-radius: 6px 0 0 6px; }
+.phone-btn.is-down   { left: -3px; top: 220px; height: 45px; border-radius: 6px 0 0 6px; }
+.phone-btn.is-side   { right: -3px; top: 172px; height: 70px; border-radius: 0 6px 6px 0; scale: -1 1; }
+.phone-btn.is-camera { right: -3px; top: 330px; height: 50px; border-radius: 0 6px 6px 0; scale: -1 1; }
+
+.phone-screen {
+  position: absolute;
+  inset: 7px;
+  z-index: 10;
+  overflow: hidden;
+  border-radius: 40px;
+  background: var(--media-bg);
+  box-shadow: inset 0 0 15px #000;
+  color: #fff;
+}
+
+.phone-screen > video,
+.phone-screen > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.phone-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 38%);
+}
+
+.phone-island {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  z-index: 50;
+  width: 100px;
+  height: 28px;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: #000;
+  box-shadow: inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+}
+
+.phone-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  z-index: 50;
+  width: 120px;
+  height: 4px;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* ═══ 4. Brand story (COURSE) ═════════════════════════════════════════════════════════════════
+   The midterm's Brand Story Summary, word for word, as Lyra's first constellation: the five
+   beats light one after another, Resolution in the midterm's warm gold, her character sheet
+   hangs under the Who beat and the constellations GIF sits by the Outcome beat. The research
+   behind the Why sits under the heading, on the sky. */
+.chapter-story .chapter-inner { grid-template-areas: "text" "sky" "gif" "card"; }
+
+@media (min-width: 1024px) {
+  .chapter-story .chapter-inner {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "text sky" "card sky" "gif sky";
+  }
+
+  .chapter-story .chapter-text { align-self: end; }
+  .chapter-story .chapter-card { align-self: start; }
+}
+
+/* At 0.8 the numbers stay dimmer than their labels and still pass AA (4.5:1) on the sky. */
+.starlist-num {
+  margin-right: 0.55em;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+/* 04, as in the midterm: its number, its name and its star in warm gold. */
+.starlist-item.is-key .starlist-label { color: #ffd98a; }
+
+.starlist-star.is-gold {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+}
+
+.starlist-star.is-gold .starlist-halo {
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.42) 0%, rgba(255, 190, 90, 0.16) 52%, rgba(255, 190, 90, 0) 72%);
+}
+
+.starlist-star.is-gold .starlist-core {
+  width: 11px;
+  height: 11px;
+  background: radial-gradient(circle, #fffaf0 0 32%, #ffe3a3 58%, rgba(255, 198, 96, 0.85) 100%);
+  box-shadow: 0 0 10px rgba(255, 200, 110, 0.85);
+}
+
+/* Its four-point flare, the hero's gold star in small. */
+.starlist-star.is-gold .starlist-core::before,
+.starlist-star.is-gold .starlist-core::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+.starlist-star.is-gold .starlist-core::before {
+  width: 46px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(255, 226, 160, 0) 0%, rgba(255, 238, 196, 0.95) 50%, rgba(255, 226, 160, 0) 100%);
+}
+
+.starlist-star.is-gold .starlist-core::after {
+  width: 1.5px;
+  height: 34px;
+  background: linear-gradient(180deg, rgba(255, 226, 160, 0) 0%, rgba(255, 238, 196, 0.95) 50%, rgba(255, 226, 160, 0) 100%);
+}
+
+/* Lyra's character sheet, by the Who beat. */
+.beat-asset {
+  max-width: 330px;
+  margin: 12px 0 2px;
+}
+
+.beat-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1600 / 893;
+  border-radius: 12px;
+  background: var(--media-bg);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+
+.beat-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.beat-media:hover img { scale: 1.03; }
+.beat-media:focus-visible { outline-offset: 3px; }
+
+.beat-asset figcaption {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+  text-wrap: pretty;
+}
+
+/* The constellations GIF, by the Outcome beat: the sheet's frame and width, in the GIF's 16:9.
+   Under 1024px it hangs under the star list, in line with the beats, as the sheet does. From
+   1024px (below) it sits at the foot of the left column, level with the Outcome beat. */
+.beat-gif {
+  grid-area: gif;
+  margin: 0 0 0 56px; /* the star list's lane */
+}
+
+.beat-gif .beat-media { aspect-ratio: 16 / 9; }
+
+.beat-gif picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* "GIF", in the beats' own label style. */
+.beat-tag {
+  margin-right: 0.5em;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+/* It fades up as the Outcome beat lights (the star list's reveal, above). */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .chapter-story:has(.starlist[data-reveal="waiting"]) .beat-gif { opacity: 0; }
+  .chapter-story:has(.starlist[data-reveal="seen"]) .beat-gif { animation: fadeUp 0.6s ease-out 2.1s both; }
+}
+
+/* The research behind the Why (from the midterm's Background slide), open on the sky like the
+   homepage's story, with no card: a hairline and its eyebrow set it apart from the heading. */
+.card-data {
+  container-type: inline-size;
+  padding-top: clamp(18px, 2.2vw, 26px);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.data-grid {
+  display: grid;
+  gap: 26px;
+}
+
+@container (min-width: 520px) {
+  .data-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: clamp(24px, 4cqw, 40px);
+  }
+}
+
+.stat-label {
+  margin-bottom: 14px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.meters {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.meter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 7px;
+}
+
+.meter-row dt {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.meter-row dd { display: contents; }
+
+.meter-value {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* A meter: the track is a lighter step of the fill's own colour, the fill is the share of 100%. */
+.meter {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(207, 200, 255, 0.14);
+}
+
+.meter > span {
+  display: block;
+  width: max(var(--v), 6px);
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.stat-figure {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(36px, 3.3vw, 46px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.stat-note {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.stat-source {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+
+/* Short laptop screens and 720p to 800p projectors: a tighter story, so the five beats and the
+   sheet stay on screen with the heading. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .chapter-story { padding-top: clamp(20px, 3.4vh, 36px); }
+  .chapter-story .starlist { --gap: 13px; }
+  .chapter-story .starlist-name { margin-top: 12px; }
+  .beat-asset { max-width: 250px; margin-top: 8px; }
+}
+
+/* From 1024px the GIF sits at the foot of the left column, beside the Outcome beat, as wide as
+   the sheet (330px, or 250px in short windows), with its caption to its left, lined up with the
+   column's text. The column has room there, so the story is no taller than before and still
+   lands in one stop. */
+@media (min-width: 1024px) {
+  .beat-asset.beat-gif {
+    --asset-w: 330px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(var(--asset-w), 62%);
+    grid-template-areas: "cap media";
+    column-gap: 24px;
+    align-items: end;
+    align-self: end;
+    max-width: none;
+    margin: 0;
+  }
+
+  .beat-gif .beat-media { grid-area: media; }
+
+  .beat-gif figcaption {
+    grid-area: cap;
+    max-width: 36ch;
+    margin: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 820px) {
+  .beat-asset.beat-gif { --asset-w: 250px; }
+}
+
+/* ═══ 5. Footer: back to her gold star (COURSE) ══════════════════════════════════════════════ */
+
+.end {
+  position: relative;
+  z-index: 2;
+  min-height: calc(100svh - var(--land));
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: clamp(40px, 8vh, 96px) 22px clamp(28px, 5vh, 56px);
+  text-align: center;
+}
+
+.end-sky {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 170px;
+}
+
+.end-star {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.end-glow {
+  position: absolute;
+  left: -38px;
+  top: -38px;
+  width: 76px;
+  height: 76px;
+}
+
+.end-core::before { width: 220px; }
+.end-core::after { height: 164px; }
+
+.end-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.end-lockup img {
+  width: 40px;
+  height: 40px;
+}
+
+.end-wordmark {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.end-slogan {
+  margin-top: 16px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.end-slogan .chapter-accent { font-size: 1.06em; }
+
+/* Where to get Meridian: one plain link, to the real homepage. */
+.end-get {
+  margin-top: 16px;
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.end-get a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(207, 200, 255, 0.5);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.end-get a:hover { text-decoration-color: var(--ink); }
+
+/* COURSE: wide enough that each line of the AI disclosure fits one line on a laptop. */
+.end-small {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 62rem;
+  margin-top: clamp(40px, 8vh, 88px);
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.end-credits {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+.end-disclosure {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+  text-wrap: balance;
+}
+
+.end-fine {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: rgba(236, 233, 255, 0.6);
+  text-wrap: balance;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .end-sky[data-reveal="waiting"] .end-core { opacity: 0; }
+  .end-sky[data-reveal="seen"] .end-core { animation: ignite 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both; }
+  .end-pulse { animation: goldBreathe 5.8s ease-in-out 1s infinite; }
+  .end-core::before,
+  .end-core::after { animation: flareBreathe 5.8s ease-in-out 1s infinite; }
+}
+
+/* ═══ The viewer: the film, the short and images, shown large (COURSE) ════════════════════════
+   js/site.js sizes the picture to fit the screen (the caption starts at its edge) and, for a
+   tall short on a wide screen, sets the caption beside it so the short is as tall as the screen
+   allows. */
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.viewer[open] {
+  display: grid;
+  place-items: center;
+}
+
+.viewer::backdrop { background: rgba(5, 5, 18, 0.95); }
+
+/* While it is open the page stays put (and the weighted wheel stands down). */
+html:has(.viewer[open]) { overflow: hidden; }
+
+.viewer-box {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.viewer[data-beside] .viewer-box {
+  grid-template-columns: auto auto;
+  align-items: end;
+  column-gap: 24px;
+}
+
+.viewer-media {
+  display: block;
+  min-height: 0;
+}
+
+.viewer-media > video,
+.viewer-media > img {
+  display: block;
+  max-width: none;
+  border-radius: 14px;
+  background: #000;
+  object-fit: cover;
+}
+
+.viewer-text {
+  max-width: 90ch;
+  padding: 0 2px;
+}
+
+.viewer-title {
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.viewer-credit {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+  text-wrap: pretty;
+}
+
+.viewer-close {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink);
+  transition: background-color 0.2s ease;
+}
+
+.viewer-close:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* ═══ Reduced motion: nothing moves on its own (COURSE) ═══════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .scene img,
+  .beat-media img,
+  .play-film,
+  .loop-toggle,
+  .navLink::after { transition: none; }
+
+  .scene:hover img,
+  .beat-media:hover img,
+  .play-film:hover { scale: none; translate: none; }
+}
+
+/* Print: the fixed layers print once, at the top (galaxy.module.css). */
+@media print {
+  .sky,
+  .heroStage,
+  .header { position: absolute; }
+
+  .hero { overflow: clip; }
+  .ch-threads { display: none; }
+}
