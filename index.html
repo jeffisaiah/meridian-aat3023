@@ -8,8 +8,20 @@
 <title>Meridian · Somewhere in Between</title>
 <meta name="description" content="A brand highlight site for Meridian, a real journaling app, made with generative AI for AAT3023 AI-driven Storytelling at Sogang University, Fall 2026.">
 <link rel="icon" href="art/favicon.png">
+<script>
+  // First of all: a reload starts at the top (GSAP's ScrollTrigger, loaded later, keeps whatever
+  // this is when it loads), and the scroll story's layout (html.ss) is on from the first paint in
+  // the windows it runs in. js/scroll-story.js keeps the class in step with the window after that,
+  // and takes it off if GSAP didn't load.
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  if (!new URLSearchParams(location.search).has("calm") &&
+      window.matchMedia("(min-width: 1024px) and (min-aspect-ratio: 4/5) and (prefers-reduced-motion: no-preference)").matches) {
+    document.documentElement.classList.add("ss");
+  }
+</script>
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/features.css">
+<link rel="stylesheet" href="css/scroll-story.css">
 </head>
 <body>
 <a class="skip-link" href="#watch">Skip to the film</a>
@@ -40,6 +52,7 @@
       <a href="#watch" class="navLink">Watch</a>
       <a href="#features" class="navLink">Features</a>
       <a href="#story" class="navLink">Story</a>
+      <a href="credits.html" class="navLink" target="_blank" rel="noopener">Credits<span class="sr-only"> (opens in a new tab)</span></a>
     </nav>
   </header>
 
@@ -147,20 +160,21 @@
         </h1>
         <p class="heroSub">A brand story for Meridian, a real journaling app, made with generative AI for AAT3023 AI-driven Storytelling at Sogang University.</p>
         <p class="heroByline">Jeff Gutierrez · Fall 2026</p>
-        <p class="heroNote">Lyra, the hill and the night sky are AI-generated (Nano Banana Pro in Google Flow). The light thread, the gold star, its constellation and the type are drawn in code.</p>
       </div>
     </section>
 
     <!-- ── 2. Watch · 3AM Spirals ─────────────────────────────────────────────────────────────
          The film on the sky with the short's phone standing over its lower right corner (stacked
-         on phones). Each loops muted in place while it is on screen; a click opens it with sound in
-         the viewer. Its thread leaves from under the media row (data-thread-exit="under"). -->
-    <section id="watch" class="chapter chapter-first chapter-watch" aria-labelledby="watch-title" data-thread-exit="under">
+         on phones). The film loops muted in place while it is on screen, and the short plays once,
+         muted, and stops on its end card; a click opens either with sound in the viewer. Its
+         thread leaves from under the media row (data-thread-exit="under"). -->
+    <section id="watch" class="chapter chapter-first chapter-watch" aria-labelledby="watch-title" data-thread-exit="under" data-ss="watch">
+      <div class="ss-stage">
       <div class="chapter-inner">
         <div class="chapter-text part">
           <p class="chapter-eyebrow">The film and the short</p>
           <h2 id="watch-title" class="chapter-title">Watch two skies fill <span class="chapter-accent">in.</span></h2>
-          <p class="chapter-body">Lyra’s first semester in Seoul, and a friend of hers from Day 1 to Day 50.</p>
+          <p class="chapter-body">Lyra’s first semester in Seoul, and a friend of hers whose bad days become stars.</p>
         </div>
 
         <div class="chapter-sky cst-sky" aria-hidden="true">
@@ -189,7 +203,7 @@
             <figure class="film-card">
               <div class="film-stage">
                 <video id="film-loop" class="film-loop" data-loop src="media/film-loop.mp4" poster="media/film-poster.jpg" muted loop playsinline preload="none" width="1280" height="720" aria-label="A muted loop from the film: a black card reads 3:07 AM, Then she remembers. Lyra looks up from her phone in bed, the sticky note Write every night. shows on the dark wall, she looks back down to search, and Meridian’s App Store page appears."></video>
-                <a class="play-film" href="media/film.mp4" data-viewer="video" data-shape="16:9" data-poster="media/film-poster.jpg" data-title="Somewhere in Between · 1:44" data-credit="Stills: Nano Banana Pro; video: Gemini Omni (both in Google Flow, AI). Voice: Gemini TTS in Google AI Studio (AI). Music: Lyria 3, “Winter Into Bloom” (AI). App screens: real Meridian captures. Edit, story cards, subtitles and constellations: built in code with Claude Code." data-alt="Somewhere in Between, the main video for Meridian (1:44).">
+                <a class="play-film" href="media/film.mp4" data-viewer="video" data-shape="16:9" data-poster="media/film-poster.jpg" data-title="Somewhere in Between · 1:44" data-alt="Somewhere in Between, the main video for Meridian (1:44).">
                   <span class="play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z"/></svg></span>
                   <span class="play-text">Play the film <span class="play-meta">1:44, with sound</span></span>
                 </a>
@@ -200,24 +214,22 @@
             <div class="film-under">
               <div class="film-caption">
                 <p class="film-runtime"><span class="film-name">Somewhere in Between</span> · 1:44 · main video</p>
-                <p class="loop-note">The loop is the turn at 3:07 AM, muted.</p>
-                <p class="film-ai">Lyra and her Seoul are AI-generated (Google Flow); the app screens are real.</p>
               </div>
               <ul class="scenes" aria-label="Three scenes from the film">
                 <li>
-                  <a class="scene" href="media/gallery/04-day-1-the-note.jpg" data-viewer="image" data-title="Day 1. She makes herself one promise." data-credit="Gemini Omni in Google Flow (AI), from a Nano Banana Pro still; graded in code. A frame from the film.">
+                  <a class="scene" href="media/gallery/04-day-1-the-note.jpg" data-viewer="image" data-title="Day 1. She makes herself one promise.">
                     <img src="media/gallery/04-day-1-the-note-480.jpg" alt="Day 1: a yellow sticky note on a wooden desk reads Write every night. in handwriting." width="480" height="270" loading="lazy" decoding="async">
                     <span class="scene-day" aria-hidden="true">Day 1</span>
                   </a>
                 </li>
                 <li>
-                  <a class="scene" href="media/gallery/06-day-40-call-home.jpg" data-viewer="image" data-title="Day 40. Homesick, she calls home." data-credit="Gemini Omni in Google Flow (AI), from a Nano Banana Pro still; graded in code. A frame from the film.">
+                  <a class="scene" href="media/gallery/06-day-40-call-home.jpg" data-viewer="image" data-title="Day 40. Homesick, she calls home.">
                     <img src="media/gallery/06-day-40-call-home-480.jpg" alt="Day 40: Lyra, teary but smiling, holds her phone on a video call by the Han River at dusk." width="480" height="270" loading="lazy" decoding="async">
                     <span class="scene-day" aria-hidden="true">Day 40</span>
                   </a>
                 </li>
                 <li>
-                  <a class="scene" href="media/gallery/09-day-101-gold-star.jpg" data-viewer="image" data-title="Day 101. The note gets a gold star." data-credit="Gemini Omni in Google Flow (AI), from a Nano Banana Pro still; graded in code. A frame from the film.">
+                  <a class="scene" href="media/gallery/09-day-101-gold-star.jpg" data-viewer="image" data-title="Day 101. The note gets a gold star.">
                     <img src="media/gallery/09-day-101-gold-star-480.jpg" alt="Day 101: Lyra stands in her dorm doorway smiling at the sticky note on the wall, now marked with a small gold star." width="480" height="270" loading="lazy" decoding="async">
                     <span class="scene-day" aria-hidden="true">Day 101</span>
                   </a>
@@ -227,27 +239,68 @@
           </div>
 
           <!-- The shorts. Each is one <figure class="reel">: copy the whole figure to add a second.
-               README.md ("The short") says how to swap the placeholder for the finished video. -->
+               README.md ("The short") says how to swap in a new cut. -->
           <div class="watch-reels">
-            <!-- PLACEHOLDER short 1: the film's Day 66 friends, cropped 9:16, until the short is cut. -->
-            <figure class="reel" data-placeholder="short-1">
-              <a class="reel-link" href="media/short-1-placeholder.jpg" data-viewer="short" data-shape="9:16" data-title="The short: Lyra’s friend, from Day 1 to Day 50. In production." data-credit="Placeholder: a frame from the film’s Day 66 scene, cropped 9:16 on her two friends. Gemini Omni in Google Flow (AI), from a Nano Banana Pro still." data-alt="Two of Lyra’s friends laugh at a table outside a convenience store at night: a woman with long dark hair in a dark jacket and a man in a grey hoodie." aria-label="The short, in production: open its placeholder larger">
+            <!-- Short 1, "A Place in the Stars" (v4 with the real app cards): media/short.mp4 and
+                 media/short-poster.jpg. The video has no loop attribute, so it plays once, muted, and
+                 stops on its end card. Its credits are on credits.html ("The short"), from the cut's
+                 AI disclosure (Short Assets/edit/short_v4_real_disclosure.txt). -->
+            <figure class="reel">
+              <a class="reel-link" href="media/short.mp4" data-viewer="short" data-shape="9:16" data-poster="media/short-poster.jpg" data-title="A Place in the Stars · 0:30" data-alt="A Place in the Stars, the short for Meridian (0:30)." aria-label="Play the short, A Place in the Stars (0:30), with sound">
                 <span class="phone-box">
                   <span class="phone">
                     <span class="phone-btn is-action"></span><span class="phone-btn is-up"></span><span class="phone-btn is-down"></span><span class="phone-btn is-side"></span><span class="phone-btn is-camera"></span>
                     <span class="phone-screen">
-                      <img id="short-1-media" class="reel-media" src="media/short-1-placeholder.jpg" alt="Two of Lyra’s friends laugh at a table outside a convenience store at night: a woman with long dark hair in a dark jacket and a man in a grey hoodie." width="720" height="1280" loading="lazy" decoding="async">
+                      <video id="short-1-media" class="reel-media" data-loop src="media/short.mp4" poster="media/short-poster.jpg" muted playsinline preload="none" width="720" height="1280" aria-label="The short, muted: Lyra’s friend reads a rejection email at a café and types it into Meridian that night in bed. After nerves on the train, she says into her phone how her interview went on a busy street, then misses a bus and types again on a bench at lunch. Each entry becomes a star, her sky fills in over the days that follow, a constellation draws itself around her at her window, and it ends on Meridian’s end card."></video>
                       <span class="phone-glare"></span><span class="phone-island"></span><span class="phone-bar"></span>
-                      <span class="reel-hint" aria-hidden="true">In production</span>
+                      <span class="reel-hint" aria-hidden="true">Play with sound</span>
                     </span>
                   </span>
                 </span>
               </a>
-              <button class="loop-toggle reel-toggle" type="button" aria-controls="short-1-media" data-name="the short’s loop" aria-label="Play the short’s loop" hidden><span class="loop-icon" aria-hidden="true"></span></button>
+              <button class="loop-toggle reel-toggle" type="button" aria-controls="short-1-media" data-name="the short" aria-label="Play the short" hidden><span class="loop-icon" aria-hidden="true"></span></button>
               <figcaption class="reel-caption">
-                <span class="reel-note">The short: Lyra’s friend, from Day 1 to Day 50. In production.</span>
+                <span class="reel-note">A Place in the Stars&nbsp;· 0:30</span>
               </figcaption>
             </figure>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ── 2b. The 3:07 AM entry: the app behind the film ───────────────────────────────────────
+         The bridge from the film to the real app (Dec 7, "The Sky Fills In"). A still from the film
+         (Day 67, 3:07 AM: Lyra awake in bed, typing on her phone, media/entry/day67-bed.jpg) with the real Write screen
+         over its edge, as the film shows it (media/entry/write.jpg, then saved.jpg), and the three
+         stars that entry lands as in the film: disconnection, solitude and November. In the scroll
+         story (js/scroll-story.js) the card folds into a point of light that splits into those
+         stars, and they drop into the phone below, where the app's own renderer plays its new-entry
+         ripple. Without the story it is a still composition. -->
+    <section id="entry" class="chapter chapter-entry" aria-labelledby="entry-title" data-ss="entry" data-nav="features" data-thread-exit="under">
+      <div class="ss-stage">
+        <div class="chapter-inner entry-inner">
+          <div class="chapter-text entry-text part">
+            <p class="chapter-eyebrow">The real app</p>
+            <h2 id="entry-title" class="chapter-title">The app behind the <span class="chapter-accent">film.</span></h2>
+          </div>
+
+          <figure class="entry-scene part late">
+            <div class="entry-shot">
+              <img src="media/entry/day67-bed.jpg" alt="From the film: Day 67, 3:07 AM. Lyra lies awake in her dorm bed, her face lit by her phone as she types." width="1600" height="900" loading="lazy" decoding="async">
+              <span class="entry-time" aria-hidden="true">Day 67 · 3:07 AM</span>
+            </div>
+            <div class="entry-card">
+              <img class="entry-card-write" src="media/entry/write.jpg" alt="Meridian’s Write screen, private to her, with her first entry: It’s 3 AM. Everyone back home is awake, and everyone here is asleep. I’m somewhere in between." width="1920" height="760" loading="lazy" decoding="async">
+              <img class="entry-card-saved" src="media/entry/saved.jpg" alt="" width="1920" height="760" loading="lazy" decoding="async">
+            </div>
+          </figure>
+
+          <div class="entry-sky cst-sky" data-entry="1" data-exit="2" data-tone="violet" role="img" aria-label="Her entry lands as three stars, going to three different places: disconnection, solitude and November.">
+            <p class="entry-sky-head" aria-hidden="true">Going to three different places</p>
+            <span class="entry-star is-blue" style="--sx:22%;--sy:34%" aria-hidden="true"><span class="entry-star-dot"></span><span class="entry-star-name">disconnection</span></span>
+            <span class="entry-star is-blue" style="--sx:76%;--sy:40%" aria-hidden="true"><span class="entry-star-dot"></span><span class="entry-star-name">solitude</span></span>
+            <span class="entry-star is-grey" style="--sx:50%;--sy:78%" aria-hidden="true"><span class="entry-star-dot"></span><span class="entry-star-name">November</span></span>
           </div>
         </div>
       </div>
@@ -265,10 +318,8 @@
     <section id="features" class="ft" data-ft aria-labelledby="ft-title" data-thread-exit="under">
       <div class="ft-inner">
         <div class="ft-head">
-          <div class="ft-headline" data-ft-rise>
-            <p class="ft-eyebrow">The real app</p>
-            <h2 id="ft-title" class="ft-title">The app behind the <span class="ft-accent">film.</span></h2>
-          </div>
+          <!-- The section's visible heading moved to the 3:07 AM entry above it (#entry). -->
+          <h2 id="ft-title" class="sr-only">Meridian’s features</h2>
           <div class="ft-sky cst-sky" aria-hidden="true">
             <svg class="cst-svg" viewBox="0 0 150 140" style="--w:150" data-entry="0" data-exit="3" data-tone="teal" focusable="false">
               <g class="tone-teal">
@@ -327,7 +378,6 @@
                 <div class="ft-text">
                   <h3 class="ft-h3">What is <span class="ft-accent">Meridian?</span></h3>
                   <p class="ft-body">Meridian is a self-improvement app designed to change how people journal. Research keeps pointing to the benefits of daily reflection, so we built a system that turns journaling from a passive chore into an active habit that actually sticks.</p>
-                  <p class="ft-note"><span class="ft-note-live">That phone is running the app’s own galaxy renderer, live, on a made-up journal’s August.</span><span class="ft-note-drawn">That phone shows the app’s Galaxy tab, traced from a screenshot, with made-up names.</span> Each entry lights a star, and what you keep writing about joins into constellations.</p>
                 </div>
                 <div class="ft-visual">
                   <div class="ft-stage ft-stage-sky">
@@ -440,7 +490,6 @@
                     <video data-ft-video src="media/features/stars-land.mp4" poster="media/features/stars-land.jpg" muted loop playsinline preload="none" width="1280" height="720" aria-label="A muted loop from the real Meridian app: under the heading Going to three different places, three stars land, named disconnection, solitude and November."></video>
                     <button type="button" class="ft-play" data-state="idle" aria-label="Play the clip"><span class="ft-play-icon" aria-hidden="true"></span></button>
                   </div>
-                  <figcaption class="ft-cap">Day 67 in the film: Lyra’s first entry lands as three stars. The real app’s own animation, recorded in the Xcode Simulator, not AI video.</figcaption>
                 </figure>
               </div>
             </div>
@@ -499,7 +548,6 @@
                     <video data-ft-video src="media/features/write-entry.mp4" poster="media/features/write-entry.jpg" muted loop playsinline preload="none" width="960" height="540" aria-label="A muted loop from the real Meridian app: the entry It’s 3 AM. Everyone back home is awake, and everyone here is asleep. I’m somewhere in between. is typed one key at a time, then saved."></video>
                     <button type="button" class="ft-play" data-state="idle" aria-label="Play the clip"><span class="ft-play-icon" aria-hidden="true"></span></button>
                   </div>
-                  <figcaption class="ft-cap">Day 67, 3:07 AM in the film: Meridian keeps Lyra’s apps locked until she writes. Her first entry, typed one key at a time in the real app (Xcode Simulator), not AI video.</figcaption>
                 </figure>
               </div>
             </div>
@@ -720,6 +768,16 @@
       </div>
     </section>
 
+    <!-- Between the app and her story, in the scroll story only (hidden otherwise): the names of
+         Lyra's constellations from the film, one giant line that slides with the scroll and leans
+         with its speed (js/scroll-story.js). Decorative, so hidden from screen readers. -->
+    <div class="ss-marquee" aria-hidden="true">
+      <div class="ss-marquee-track">
+        <span>3AM Spirals</span><i>✦</i><span>Finding My People</span><i>✦</i><span>The Move to Seoul</span><i>✦</i><span>Calling Home More</span><i>✦</i><span>Learning to Let Go</span><i>✦</i>
+        <span>3AM Spirals</span><i>✦</i><span>Finding My People</span><i>✦</i><span>The Move to Seoul</span><i>✦</i><span>Calling Home More</span><i>✦</i><span>Learning to Let Go</span><i>✦</i>
+      </div>
+    </div>
+
     <!-- ── 4. Brand story · The Move to Seoul ─────────────────────────────────────────────────
          The midterm's Brand Story Summary, word for word: five beats lit one after another as a
          constellation, with Lyra's character sheet by the Who beat, the constellations GIF by the
@@ -750,10 +808,9 @@
                 <p class="starlist-label"><span class="starlist-num">02</span> Who</p>
                 <p class="starlist-line">Young adults who have started a journal more than once.</p>
                 <figure class="beat-asset">
-                  <a class="beat-media" href="media/gallery/02-lyra-character-sheet.jpg" data-viewer="image" data-title="Lyra is invented. Her character sheet, approved Oct 30, was saved in Flow so every still could start from the same face." data-credit="Nano Banana Pro in Google Flow (AI).">
+                  <a class="beat-media" href="media/gallery/02-lyra-character-sheet.jpg" data-viewer="image" data-title="Lyra’s character sheet.">
                     <img src="media/gallery/02-lyra-character-sheet.jpg" alt="Character sheet of Lyra, a young woman with a dark brown bob and blunt bangs in a cream cable-knit sweater, dark jeans and white sneakers, seen from the front, three-quarter and side." width="1600" height="893" loading="lazy" decoding="async">
                   </a>
-                  <figcaption>The campaign’s Who is Lyra, an exchange student in Seoul. She is AI-generated, from this character sheet (Nano Banana Pro in Google Flow).</figcaption>
                 </figure>
               </div>
             </li>
@@ -788,17 +845,27 @@
              the star list on phones; from 1024px at the foot of the left column, level with the
              Outcome beat, so the story still fits one screen. Reduced motion shows its last drawn
              frame (constellations-still.jpg), here and in the viewer. -->
-        <figure class="beat-asset beat-gif tone-rose">
-          <a class="beat-media" href="media/gif/constellations.gif" data-viewer="image" data-still="media/gif/constellations-still.jpg" data-title="From the film’s ending: four of Lyra’s constellations draw themselves, one after another." data-credit="Sky: a frame from a Gemini Omni clip in Google Flow (AI), recoloured in code. Constellations and names: drawn in code with Claude Code.">
+        <!-- The Conflict beat's living still, for the scroll story only (hidden otherwise, and its
+             src and poster are set by js/scroll-story.js, so the static page never loads it): the
+             film's 1:48 AM shot, Lyra scrolling with the notebook untouched, cut from the film,
+             steadied and played forward and back (media/story/loop-148am.mp4). -->
+        <figure class="beat-asset beat-loop" data-beat-for="2">
+          <div class="beat-media beat-loop-media">
+            <video id="story-loop" class="beat-loop-video" data-loop data-src="media/story/loop-148am.mp4" data-poster="media/story/loop-148am.jpg" muted loop playsinline preload="none" width="1280" height="720" aria-label="From the film, 1:48 AM: Lyra lies awake scrolling her phone, and the notebook on the nightstand stays closed."></video>
+            <button class="loop-toggle" type="button" aria-controls="story-loop" data-name="the 1:48 AM loop" aria-label="Pause the 1:48 AM loop" hidden><span class="loop-icon" aria-hidden="true"></span></button>
+          </div>
+        </figure>
+
+        <figure class="beat-asset beat-gif tone-rose" data-beat-for="4">
+          <a class="beat-media" href="media/gif/constellations.gif" data-viewer="image" data-still="media/gif/constellations-still.jpg" data-title="Four of Lyra’s constellations.">
             <picture>
               <source media="(prefers-reduced-motion: reduce)" srcset="media/gif/constellations-still.jpg" width="800" height="450">
               <img src="media/gif/constellations.gif" alt="Four constellations on an indigo night sky, named The Move to Seoul, 3AM Spirals, Calling Home More and Learning to Let Go. In the GIF they draw themselves one after another as their names fade in." width="800" height="450" loading="lazy" decoding="async">
             </picture>
           </a>
-          <figcaption><span class="beat-tag">GIF</span> Four of Lyra’s constellations draw themselves, from the film’s ending (sky: Gemini Omni in Google Flow; lines and names drawn in code).</figcaption>
         </figure>
 
-        <div class="chapter-card card-data part late" data-thread-from>
+        <div class="chapter-card card-data part late" data-thread-from data-beat-for="0">
           <div class="data">
             <h3 class="card-eyebrow">The research behind the Why</h3>
             <div class="data-grid">
@@ -815,12 +882,10 @@
                   </div>
                 </dl>
                 <p class="stat-note">Apps that promise self-knowledge keep people like any other app: not broken, just ordinary.</p>
-                <p class="stat-source">Baumel et al., JMIR 2019 (93 Android mental-health apps); Business of Apps (2026), AppsFlyer data. Measured differently, so read them as an order of magnitude.</p>
               </div>
               <div class="stat">
                 <p class="stat-figure">0 of 8</p>
                 <p class="stat-note">journaling apps’ headlines sell what you get back.</p>
-                <p class="stat-source">Jeff’s review of eight apps’ own headlines (Day One, Daylio, Stoic, Apple Journal, Reflectly, Finch, Journey, Rosebud), Sept 2026.</p>
               </div>
             </div>
           </div>
@@ -829,7 +894,7 @@
     </section>
   </main>
 
-  <!-- ── 5. Footer: back to her gold star, where to get Meridian, the credits and what is AI ─── -->
+  <!-- ── 5. Footer: back to her gold star, where to get Meridian, and the link to the credits ──── -->
   <footer id="credits" class="end">
     <div class="end-sky cst-sky" aria-hidden="true">
       <span class="end-star"><span class="end-glow"><span class="end-pulse"><span class="end-core"></span></span></span></span>
@@ -839,9 +904,8 @@
     <p class="end-get">Get Meridian at <a href="https://journalmeridian.com" target="_blank" rel="noopener">journalmeridian.com<span class="sr-only"> (opens in a new tab)</span></a></p>
     <div class="end-small">
       <p class="end-credits">Jeff Gutierrez&nbsp;· AAT3023 AI-driven Storytelling&nbsp;· Prof. Sunok Lee&nbsp;· Sogang University&nbsp;· Fall 2026</p>
-      <p class="end-disclosure">Lyra, her Seoul, the hill and the night sky are AI-generated (Nano Banana Pro stills and Gemini Omni video in Google Flow); her voice is Gemini TTS and the music is Lyria 3.</p>
-      <p class="end-disclosure">The Meridian app screens and the live galaxy are real. With Jeff, Claude Code wrote the Flow prompts and her voice lines and built the edit, the constellations and this site.</p>
-      <!-- The trademark lines are for the App Store and Google Play badges on the film's end card (1:39 to 1:44). -->
+      <p class="end-credits-link"><a href="credits.html" target="_blank" rel="noopener">Credits: what AI made, and what is real<span class="sr-only"> (opens in a new tab)</span></a></p>
+      <!-- The trademark lines are for the App Store and Google Play badges on the film's end card (1:39 to 1:44) and the short's (0:26 to 0:30). -->
       <p class="end-fine">A course project about Meridian, not Meridian’s official site. Apple, the Apple logo and iPhone are trademarks of Apple Inc. App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
     </div>
   </footer>
@@ -859,8 +923,12 @@
   </div>
 </dialog>
 
+<!-- GSAP 3.15 and ScrollTrigger (vendor/, GSAP's standard no-charge license) drive js/scroll-story.js. -->
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/ScrollTrigger.min.js" defer></script>
 <script src="js/weighted-scroll.js" defer></script>
 <script src="js/features.js" defer></script>
+<script src="js/scroll-story.js" defer></script>
 <script src="js/site.js" defer></script>
 </body>
 </html>

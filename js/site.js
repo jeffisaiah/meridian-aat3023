@@ -14,8 +14,8 @@
  *      Home and End to the top and the end. A focused feature tab or the Circles slider keeps the
  *      side arrows, Home and End while it is on screen; ArrowUp and ArrowDown stay the browser's.
  *      Back and Forward glide to the section the address names.
- *   6. The muted loops (the film, the short): play only while on screen, never on their own with
- *      reduced motion.
+ *   6. The muted loops (the film's, and the short, which plays once and holds its end card): play
+ *      only while on screen, never on their own with reduced motion.
  *   7. The viewer: the film, the short and images shown large, in one <dialog>.
  *
  * The page's sections are main's <section id> children, in order (the hero, Watch, Features and the
@@ -67,9 +67,12 @@
     return { left: r.left - dx, right: r.right - dx, top: r.top - dy, bottom: r.bottom - dy, width: r.width, height: r.height };
   }
 
-  /** Where the browser's own jump to el lands: scroll-padding-top and scroll-margin-top included. */
-  function landingOf(el, pad, max) {
-    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  /** Where the browser's own jump to el lands: scroll-padding-top and scroll-margin-top included.
+   * With atTop, a negative scroll-margin (the scroll story lands some sections deep in their
+   * tracks) counts as none: that is where the section itself starts, for the header's highlight. */
+  function landingOf(el, pad, max, atTop) {
+    let margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    if (atTop) margin = Math.max(0, margin);
     const y = layoutRect(el).top + window.scrollY - pad - margin;
     return Math.min(max, Math.max(0, y));
   }
@@ -171,6 +174,13 @@
      circle's own attributes through the svg's matrix and a star list reads the star's layout box,
      so a star that is mid-animation (scaled) measures the same as one at rest. */
   function starAt(sky, which) {
+    // The 3:07 AM entry's three stars (HTML dots, index.html #entry).
+    if (sky.classList.contains("entry-sky")) {
+      const dots = sky.querySelectorAll(".entry-star-dot");
+      const dot = dots[Math.min(dots.length - 1, Number(sky.dataset[which]) || 0)];
+      const box = dot.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2, r: 7, u: 1, tone: toneOf(sky) };
+    }
     if (sky.classList.contains("end-sky")) {
       const r = sky.querySelector(".end-star").getBoundingClientRect();
       return { x: r.left, y: r.top, r: 12, u: 1, tone: "gold" };
@@ -390,18 +400,20 @@
    * The section on screen is the last one whose start has come within 40% of the screen's top;
    * its link in the header gets aria-current (and CSS a small star under it). */
   let lands = [];
+  let marks = []; // where each section starts, for the highlight (see landingOf's atTop)
 
   function measureLands() {
     const pad = scrollPad();
     const max = maxScroll();
     lands = sections.map((el) => landingOf(el, pad, max));
+    marks = sections.map((el) => landingOf(el, pad, max, true));
   }
 
   function currentIndex(y) {
     if (y >= maxScroll() - 2) return sections.length - 1;
     const probe = y + window.innerHeight * 0.4;
     let index = 0;
-    for (let k = 0; k < lands.length; k++) if (lands[k] <= probe) index = k;
+    for (let k = 0; k < marks.length; k++) if (marks[k] <= probe) index = k;
     return index;
   }
 
@@ -413,7 +425,8 @@
     const index = currentIndex(window.scrollY);
     if (index === shown) return;
     shown = index;
-    const hash = "#" + sections[index].id;
+    // A section without a link of its own (the 3:07 AM entry) lights the one it belongs to.
+    const hash = "#" + (sections[index].dataset.nav || sections[index].id);
     for (const link of navLinks) {
       if (link.hash === hash) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -465,7 +478,7 @@
   let keyTarget = null;
   let keyToken = 0;
 
-  function glideTo(y) {
+  function glideTo(y, seconds) {
     const target = Math.max(0, Math.min(maxScroll(), Math.round(y)));
     keyTarget = target;
     const token = ++keyToken;
@@ -473,12 +486,17 @@
       if (token === keyToken) keyTarget = null;
     };
     if (WS) {
-      WS.glideTo(target).then(done, done);
+      return WS.glideTo(target, seconds ? { seconds } : undefined).then(done, done);
     } else {
       window.scrollTo({ top: target, behavior: reducedMotion() ? "auto" : "smooth" });
       done();
+      return Promise.resolve(true);
     }
   }
+
+  // For js/scroll-story.js: its own glides (a feature tab's) go through here, so a key pressed
+  // during one moves on from where it is heading.
+  window.MeridianSite = { glideTo };
 
   /** Where the content of sections[index] ends, in page px (its bottom less its padding). */
   function contentEnd(index) {
@@ -488,6 +506,26 @@
   }
 
   function step(dir) {
+    // While the scroll story runs (js/scroll-story.js), the stops are its beats, placed inside the
+    // motion, each with its own glide length; the top and the end bound them.
+    const story = window.MeridianStory;
+    if (story && story.active) {
+      // Something clicked inside a feature panel keeps focus there, and the panel would keep its
+      // tab while the tour moves on: let it go.
+      const active = doc.activeElement;
+      if (active && active.closest && active.closest(".ft-panel")) active.blur();
+      const from = keyTarget !== null && WS && WS.isGliding() ? keyTarget : window.scrollY;
+      const beats = story.beats();
+      let target = null;
+      if (dir > 0) {
+        target = beats.find((b) => b.y > from + 4) || { y: maxScroll(), seconds: 1.6 };
+      } else {
+        for (let k = beats.length - 1; k >= 0 && !target; k--) if (beats[k].y < from - 4) target = beats[k];
+        if (!target) target = { y: 0, seconds: 1.6 };
+      }
+      glideTo(target.y, target.seconds);
+      return;
+    }
     measureLands();
     const from = keyTarget !== null && WS && WS.isGliding() ? keyTarget : window.scrollY;
     const vh = window.innerHeight;
@@ -498,9 +536,10 @@
       const next = index + 1 < lands.length ? lands[index + 1] : maxScroll();
       // More of this section below the screen: one screen further, but never past the next start,
       // and no further than it takes to show the section's end (on a short screen that is often a
-      // small nudge, not half of the next section).
+      // small nudge, not half of the next section). A section's end more than 8px under the screen
+      // gets that nudge (24px until Dec 6, which left up to 24px of a section unseen at every stop).
       const end = contentEnd(index);
-      if (end > from + vh + 24 && next - from > page + 24) glideTo(Math.min(from + page, end - vh + 24));
+      if (end > from + vh + 8 && next - from > page + 24) glideTo(Math.min(from + page, end - vh + 24));
       else glideTo(next);
     } else {
       const start = lands[index];
@@ -611,20 +650,25 @@
   });
 
   /* ── 6. The muted loops ──────────────────────────────────────────────────────────────────────
-   * Every video[data-loop] (the film's 3:07 AM turn, the short once it is cut). Each plays only
-   * while a fifth of it is on screen. With reduced motion none plays on its own: the poster shows,
-   * and its toggle (a .loop-toggle whose aria-controls names it) starts it. A loop someone starts
-   * plays until it leaves the screen. */
+   * Every video[data-loop]: the film's 3:07 AM turn, which has the loop attribute, and the short,
+   * which doesn't, so it plays once. Each plays only while a fifth of it is on screen. With reduced
+   * motion none plays on its own: the poster shows, and its toggle (a .loop-toggle whose
+   * aria-controls names it) starts it. A loop someone starts plays until it leaves the screen. One
+   * that plays once holds its last frame (the short's end card) when it ends, and nothing starts
+   * it again on its own (coming back on screen, the viewer closing, the tab returning) until its
+   * toggle plays it again from the start. */
   const loops = Array.from(doc.querySelectorAll("video[data-loop]"));
   const loopState = new Map();
   const loopToggles = new Map();
   let viewerOpen = false;
 
-  for (const video of loops) loopState.set(video, { inView: !canObserve, userPause: false, userPlay: false, played: false });
+  for (const video of loops) loopState.set(video, { inView: !canObserve, userPause: false, userPlay: false, played: false, done: false });
 
   function wantsPlay(video) {
     const s = loopState.get(video);
-    if (!s.inView || viewerOpen || doc.hidden) return false;
+    if (s.done || !s.inView || viewerOpen || doc.hidden) return false;
+    // The scroll story holds the short until its phone has landed (js/scroll-story.js).
+    if (video.closest("[data-ss-hold]")) return false;
     return reducedMotion() ? s.userPlay : !s.userPause;
   }
 
@@ -637,7 +681,7 @@
     // With reduced motion nothing starts on its own, so the play button shows from the start
     // (as the feature clips' do in js/features.js).
     toggle.dataset.state = playing ? "playing" : s.played || reducedMotion() ? "paused" : "idle";
-    toggle.setAttribute("aria-label", (playing ? "Pause " : "Play ") + toggle.dataset.name);
+    toggle.setAttribute("aria-label", (playing ? "Pause " : "Play ") + toggle.dataset.name + (s.done ? " again" : ""));
   }
 
   function applyLoop(video) {
@@ -666,6 +710,8 @@
       if (video.paused) {
         s.userPause = false;
         s.userPlay = true;
+        // One that has played to its end starts again from the top (play() rewinds it).
+        s.done = false;
       } else {
         s.userPause = true;
         s.userPlay = false;
@@ -677,6 +723,14 @@
   for (const video of loops) {
     video.addEventListener("play", () => syncLoopUi(video));
     video.addEventListener("pause", () => syncLoopUi(video));
+    // Only a video without the loop attribute ends; it stays on its last frame from here.
+    video.addEventListener("ended", () => {
+      if (video.loop) return;
+      const s = loopState.get(video);
+      s.done = true;
+      s.userPlay = false;
+      syncLoopUi(video);
+    });
     syncLoopUi(video);
   }
 
@@ -696,6 +750,7 @@
 
   const applyAll = () => loops.forEach(applyLoop);
   doc.addEventListener("visibilitychange", applyAll);
+  doc.addEventListener("meridian:loops", applyAll);
   motion.addEventListener("change", applyAll);
 
   /* ── 7. The viewer ──────────────────────────────────────────────────────────────────────────
@@ -760,13 +815,17 @@
         apply(fit(maxH));
         return;
       }
-      // Below the picture: leave room for the caption, measure it, and shrink if it still overflows.
+      // Below the picture: leave room for the caption, measure it, and shrink while it still
+      // overflows. A narrower picture can narrow the caption and make it taller, so this can take
+      // a second pass. (The credits live on credits.html, so the captions are a title line.)
       let s = fit(maxH - 80);
       apply(s);
       const rowGap = parseFloat(getComputedStyle(box).rowGap) || 12;
-      const over = s.h + rowGap + text.offsetHeight - maxH;
-      if (over > 0) {
-        s = fit(s.h - over);
+      for (let pass = 0; pass < 4; pass++) {
+        const over = s.h + rowGap + text.offsetHeight - maxH;
+        const limit = Math.max(120, s.h - over);
+        if (over <= 0 || limit >= s.h) break;
+        s = fit(limit);
         apply(s);
       }
     };

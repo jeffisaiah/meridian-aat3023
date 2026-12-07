@@ -113,6 +113,9 @@ html {
   color-scheme: dark;
   background-color: var(--sky-0);
   scroll-padding-top: var(--land);
+  /* A link focused by Tab from below stops this far above the screen's bottom edge, so its whole
+     focus ring shows (at 200% zoom the footer's credits link sat on the edge). */
+  scroll-padding-bottom: 16px;
 }
 
 body {
@@ -675,7 +678,7 @@ body {
   text-wrap: pretty; /* COURSE: a longer subline than the homepage's; no one-word last line */
 }
 
-/* COURSE: byline and the hero's own AI credit, small, under the subline. */
+/* COURSE: the byline, small, under the subline. */
 .heroByline {
   margin: 18px 0 0;
   font-family: var(--font-body);
@@ -684,16 +687,6 @@ body {
   letter-spacing: 0.04em;
   color: var(--ink);
   text-shadow: 0 1px 16px rgba(6, 6, 24, 0.5);
-}
-
-.heroNote {
-  margin: 10px 0 0;
-  max-width: 34em;
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--ink-faint);
-  text-shadow: 0 0 3px rgba(6, 6, 24, 0.7), 0 1px 14px rgba(6, 6, 24, 0.6);
 }
 
 @media (max-aspect-ratio: 4/5) {
@@ -713,18 +706,21 @@ body {
   }
 
   .heroByline { margin-top: 12px; font-size: 14px; }
-  .heroNote { font-size: 12.5px; }
 }
 
-/* COURSE (review VIS-2): this hero's copy runs three lines longer than the homepage's, so on
-   16:10 and shorter screens it starts higher, and its last line stays clear of her knee. */
+/* COURSE (review VIS-2): on 16:10 and shorter screens the copy starts 9vh under the header, not
+   the homepage's 14vh. It was set to keep the hero's three-line AI note clear of her knee; since
+   that note moved to credits.html on Dec 6, the copy clears her knee at either start, and the rule
+   only keeps the hero where the review placed it. */
 @media (min-aspect-ratio: 4/5) and (max-height: 920px) {
   .heroCopy { padding-top: calc(var(--header-h) + 9vh); }
 }
 
 /* ═══ H. Long copy (galaxy.module.css 772-838) ════════════════════════════════════════════════
-   The course hero carries a longer subline plus a byline and an AI credit, so the page runs in the
-   homepage's long-copy mode (data-long-copy on .root, as /lp/identity does). On phones the scene
+   The course hero carries a longer subline plus a byline, so the page runs in the homepage's
+   long-copy mode (data-long-copy on .root, as /lp/identity does). Its AI credit moved to
+   credits.html on Dec 6, so without JavaScript the estimate below now leaves 52 to 101px of empty
+   sky under the byline on phones; with it, HeroFit (js/site.js) measures the real end. On phones the scene
    follows the copy instead of pinning; everywhere the sky starts as deep as the still frame (G). */
 @media (max-aspect-ratio: 4/5) {
   /* PORT: re-derived for this copy. HeroFit measured its end at 369px (320 wide) and 331px (599
@@ -1461,8 +1457,8 @@ body {
 
   .watch-media {
     --thumb-h: clamp(52px, 7.4vh, 84px);
-    /* The row under the film: the scenes, or the caption's three lines if they are taller. */
-    --under: max(var(--thumb-h), 61px);
+    /* The row under the film: the scene strip, which is taller than the caption's one line. */
+    --under: var(--thumb-h);
     /* The heading's height, eyebrow to body, at these widths (one line of title, one of body). */
     --head: 140px;
     /* The phone's height as a share of the film's. */
@@ -1493,12 +1489,6 @@ body {
   .film-under { padding-right: calc(var(--overlap) + 20px); }
 }
 
-/* Narrower or shorter windows: the caption's AI note takes two lines (the caption column is under
-   about 430px there), so the row under the film is four lines tall. */
-@media (min-width: 1024px) and (max-width: 1379px), (min-width: 1024px) and (max-height: 879px) {
-  .watch-media { --under: max(var(--thumb-h), 80px); }
-}
-
 /* Short windows (a 720p projector): the film is too small to share its width with the phone's
    foot and the row under it, so the phone stands on the film's bottom edge, its caption beside
    it, and the row under the film runs under the phone too. (One short only: a second phone would
@@ -1506,6 +1496,9 @@ body {
 @media (min-width: 1024px) and (max-height: 760px) {
   .watch-media:not(:has(.reel + .reel)) {
     --k: 0.8;
+    /* The phone's caption stands beside it (14px + 150px): it may reach into the page's margin,
+       but it stops 16px short of the screen's edge. */
+    --h-by-w: calc((100cqw + var(--copy-left) - 180px) / (1.7778 + 0.4897 * var(--k) * 0.75));
     align-items: flex-start;
   }
 
@@ -1713,14 +1706,6 @@ body {
   font-size: 1.2em;
 }
 
-.loop-note,
-.film-ai {
-  margin-top: 2px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--ink-faint);
-}
-
 .scenes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1776,8 +1761,9 @@ body {
   .scene { height: var(--thumb-h); }
 }
 
-/* The short: the homepage's phone shell, playing like a reel. The screen loops muted in place;
-   a click or tap opens the short with sound in the viewer, as tall as the screen allows. */
+/* The short: the homepage's phone shell, playing like a reel. The screen plays the short once,
+   muted, in place and stops on its end card; a click or tap opens the short with sound in the
+   viewer, as tall as the screen allows. */
 .watch-reels {
   display: flex;
   justify-content: center;
@@ -1827,6 +1813,13 @@ body {
 
 .reel .phone-screen { display: block; }
 
+/* The phone's screen is narrower than 9:16, so it crops about 17% of the short's width. The short
+   keeps its cards, its star counter and its sky's names near the left edge and leaves the right
+   edge to Reels' buttons, so the crop takes more from the right: centred, it cut the cards' left
+   edges and "The Job Hunt". The end card sits about 3% right of centre in the phone (the viewer
+   shows the whole frame). */
+.reel .phone-screen > video { object-position: 35% 50%; }
+
 .reel-hint {
   position: absolute;
   left: 50%;
@@ -1847,10 +1840,10 @@ body {
 .reel-link:hover .reel-hint,
 .reel-link:focus-visible .reel-hint { background: rgba(10, 11, 36, 0.88); }
 
-/* Until the short is cut, its slot reads as coming: the placeholder still is dimmed, and the hint
-   is a label in the film's story-card type (Bricolage Grotesque Bold in near white, like its "Day
-   40" cards) in the middle of the screen, not a pill. Removing data-placeholder from the figure
-   undoes both. */
+/* A short that isn't cut yet (data-placeholder on its figure, as short 1 had until Dec 6) reads as
+   coming: its placeholder still is dimmed, and the hint is a label in the film's story-card type
+   (Bricolage Grotesque Bold in near white, like its "Day 40" cards) in the middle of the screen,
+   not a pill. Removing data-placeholder from the figure undoes both. Kept for a second short. */
 .reel[data-placeholder] .reel-media { filter: brightness(0.5); }
 
 .reel[data-placeholder] .reel-hint,
@@ -2074,14 +2067,6 @@ body {
 .beat-media:hover img { scale: 1.03; }
 .beat-media:focus-visible { outline-offset: 3px; }
 
-.beat-asset figcaption {
-  margin-top: 8px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--ink-faint);
-  text-wrap: pretty;
-}
-
 /* The constellations GIF, by the Outcome beat: the sheet's frame and width, in the GIF's 16:9.
    Under 1024px it hangs under the star list, in line with the beats, as the sheet does. From
    1024px (below) it sits at the foot of the left column, level with the Outcome beat. */
@@ -2096,15 +2081,6 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-/* "GIF", in the beats' own label style. */
-.beat-tag {
-  margin-right: 0.5em;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--label);
 }
 
 /* It fades up as the Outcome beat lights (the star list's reveal, above). */
@@ -2208,13 +2184,6 @@ body {
   color: var(--ink-soft);
 }
 
-.stat-source {
-  margin-top: 8px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink-faint);
-}
-
 /* Short laptop screens and 720p to 800p projectors: a tighter story, so the five beats and the
    sheet stay on screen with the heading. */
 @media (min-width: 1024px) and (max-height: 820px) {
@@ -2224,28 +2193,16 @@ body {
   .beat-asset { max-width: 250px; margin-top: 8px; }
 }
 
-/* From 1024px the GIF sits at the foot of the left column, beside the Outcome beat, as wide as
-   the sheet (330px, or 250px in short windows), with its caption to its left, lined up with the
-   column's text. The column has room there, so the story is no taller than before and still
-   lands in one stop. */
+/* From 1024px the GIF sits at the foot of the left column, at its right edge, nearest the
+   Outcome beat, as wide as the sheet (330px, or 250px in short windows). The column has room
+   there, so the story is no taller than before and still lands in one stop. */
 @media (min-width: 1024px) {
   .beat-asset.beat-gif {
     --asset-w: 330px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) min(var(--asset-w), 62%);
-    grid-template-areas: "cap media";
-    column-gap: 24px;
-    align-items: end;
+    justify-self: end;
     align-self: end;
+    width: min(var(--asset-w), 62%);
     max-width: none;
-    margin: 0;
-  }
-
-  .beat-gif .beat-media { grid-area: media; }
-
-  .beat-gif figcaption {
-    grid-area: cap;
-    max-width: 36ch;
     margin: 0;
   }
 }
@@ -2343,7 +2300,7 @@ body {
 
 .end-get a:hover { text-decoration-color: var(--ink); }
 
-/* COURSE: wide enough that each line of the AI disclosure fits one line on a laptop. */
+/* COURSE: the course line, the link to the credits page and the fine print, under a hairline. */
 .end-small {
   display: grid;
   justify-items: center;
@@ -2361,12 +2318,22 @@ body {
   text-wrap: balance;
 }
 
-.end-disclosure {
-  font-size: 13px;
+/* The credits page (what AI made and what is real), in a new tab, as the header's Credits link. */
+.end-credits-link {
+  font-size: 14.5px;
   line-height: 1.6;
-  color: var(--ink-faint);
-  text-wrap: balance;
+  color: var(--ink-soft);
 }
+
+.end-credits-link a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(207, 200, 255, 0.5);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.end-credits-link a:hover { text-decoration-color: var(--ink); }
 
 .end-fine {
   font-size: 11.5px;

@@ -154,8 +154,7 @@
     }
 
     // From a file:// page the frame and the month can't be read (each file is its own origin), so
-    // the phone keeps its drawn galaxy, and its note says so. The tested way to present is node
-    // serve.mjs.
+    // the phone keeps its drawn galaxy. The tested way to present is node serve.mjs.
     const live = win.location.protocol !== "file:" && !!canvas;
     if (!live) screen.setAttribute("data-live", "off");
 

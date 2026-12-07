@@ -515,31 +515,6 @@
   text-wrap: pretty;
 }
 
-.ft-note {
-  margin: 12px 0 0;
-  max-width: 44ch;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--ft-ink-faint);
-  text-wrap: pretty;
-}
-
-/* The phone's note says "live" only where the live galaxy runs: without JavaScript, or where it
-   can't run (data-live="off": no WebGL, a file:// page), it names the drawn copy instead. */
-.ft-note-drawn {
-  display: none;
-}
-
-.ft:not([data-ft-ready]) .ft-note-live,
-.ft-panel:has(.gx-screen[data-live="off"]) .ft-note-live {
-  display: none;
-}
-
-.ft:not([data-ft-ready]) .ft-note-drawn,
-.ft-panel:has(.gx-screen[data-live="off"]) .ft-note-drawn {
-  display: inline;
-}
-
 /* ═══ Text beside a visual ("Your sky", App Lock) ═════════════════════════════════════════════
    Stacked: the words, the visual, then the campaign clip. From 1024px the words and the clip
    share the left column beside the visual on the right (features.module.css .split, with the
@@ -562,8 +537,7 @@
   text-align: center;
 }
 
-.ft-text .ft-body,
-.ft-text .ft-note {
+.ft-text .ft-body {
   margin-inline: auto;
 }
 
@@ -588,8 +562,7 @@
     text-align: left;
   }
 
-  .ft-text .ft-body,
-  .ft-text .ft-note {
+  .ft-text .ft-body {
     margin-inline: 0;
   }
 
@@ -1254,15 +1227,6 @@
 
 .ft:not([data-ft-ready]) .ft-play {
   display: none;
-}
-
-.ft-cap {
-  margin: 10px 2px 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ft-ink-faint);
-  text-align: left;
-  text-wrap: pretty;
 }
 
 /* ═══ Patterns (features/Patterns.tsx, features.module.css's pattern rules) ═══════════════════

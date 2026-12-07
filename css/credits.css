@@ -1,0 +1,110 @@
+/* credits.html: the site's credits on one page (Dec 6). css/site.css loads first and gives it the
+   type, the colours, the fixed night sky and the header; this file only lays out the credits. */
+
+/* The sky behind a page of reading: dimmed evenly and deeply, so no bright star sits inside a line
+   like a comma or a dot (at 0.62, one landed in "Fall 2026"). The main page dims its brightest
+   stars one by one instead (.skyHush), but those spots are placed for its own layout. */
+.credits-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 11, 36, 0.82);
+}
+
+.credits {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: calc(var(--header-h) + clamp(44px, 9vh, 104px)) 24px clamp(56px, 10vh, 112px);
+}
+
+.credits-head .chapter-body { max-width: 56ch; }
+
+.credits-head h1:focus { outline: none; }
+
+.credits-part {
+  margin-top: clamp(36px, 6vh, 60px);
+  padding-top: 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.credits-h {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* Each part's subtitle (the film's and the short's title and length), under its heading, outside
+   it, so the heading's name is just "The film" or "The short". */
+.credits-meta {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+.credits-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.credits-list > div {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  column-gap: 28px;
+  align-items: baseline;
+}
+
+.credits-list dt {
+  font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.credits-list dd {
+  font-size: clamp(15.5px, 1.15vw, 17px);
+  line-height: 1.65;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.credits a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(207, 200, 255, 0.5);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.credits a:hover { text-decoration-color: var(--ink); }
+
+.credits-back {
+  margin-top: clamp(40px, 7vh, 72px);
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+/* Phones: each label sits over its line. */
+@media (max-width: 699px) {
+  .credits-list { gap: 18px; }
+
+  .credits-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+  }
+}
+
+/* Under 768px the header hides its section links, so the page's own way back is the link at the
+   end and the Meridian mark at the top left. */

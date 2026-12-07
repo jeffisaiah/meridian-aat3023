@@ -1,0 +1,666 @@
+/* scroll-story.css: the scroll-driven story ("The Sky Fills In", Dec 6-7).
+ *
+ * js/scroll-story.js adds html.ss while the story runs: from 1024px wide, with motion allowed and
+ * without ?calm in the address. Every rule here that changes the story's layout is scoped under
+ * html.ss, so phones, reduced motion, no JavaScript and ?calm keep the static layout of css/site.css
+ * and css/features.css; the few rules outside it lay out what v3 added to the still layout (the
+ * 3:07 AM entry, the features' head row) and print. The wrappers the story needs in index.html (.ss-stage and friends) take no
+ * box of their own in the static layout.
+ *
+ * GSAP scrubs transforms, opacity and a few custom properties against the scroll; CSS here sets
+ * each scene's track (how much scroll it holds) and its sticky stage (what stays on screen). */
+
+/* ── Static layout: the story's wrappers take no box ───────────────────────────────────────── */
+
+.ss-stage { display: contents; }
+
+/* ── Story mode ─────────────────────────────────────────────────────────────────────────────── */
+
+/* The old dashed threads were measured for sections that sit still; the story draws its own. */
+html.ss .ch-threads { display: none; }
+
+/* ═══ Watch: the film takes the sky ═══════════════════════════════════════════════════════════
+   The section is a track: one screen for its stage, plus --ss-hold of scroll while the stage
+   stays stuck to the top of the screen. While the track rises into view the film comes up out of
+   the night, as wide as the screen with its top and bottom edges feathered; a little way into
+   the hold it settles into its frame on its own (js/scroll-story.js), the heading and the
+   constellation arrive, and the short's phone rises into its corner and starts. The composition inside is the static one (css/site.css),
+   laid out under the header exactly as before, so the settled frame is the static page. */
+html.ss .chapter-watch {
+  --ss-hold: 115vh;
+  margin-top: 0;
+  padding: 0;
+  min-height: 0;
+  height: calc(100vh + var(--ss-hold));
+  display: block;
+  /* The header's Watch link and #watch land on the settled frame, near the end of the hold. */
+  scroll-margin-top: calc(-1 * (var(--land) + 0.92 * var(--ss-hold)));
+}
+
+html.ss .chapter-watch > .ss-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-items: center;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: calc(var(--land) + var(--sec-pad)) var(--copy-left) var(--sec-pad);
+  /* The film is wider than the frame while it fills the screen: keep it from widening the page. */
+  overflow: clip;
+}
+
+/* The film's own box, which GSAP scales from the screen's width down to its frame. While it fills
+   the screen its top and bottom fade into the night (--ss-feather of its height); the mask is
+   solid once the feather reaches 0. */
+html.ss .chapter-watch .film-stage {
+  --ss-feather: 0%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 var(--ss-feather), #000 calc(100% - var(--ss-feather)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 var(--ss-feather), #000 calc(100% - var(--ss-feather)), transparent 100%);
+}
+
+/* Hover to focus, once the frame has settled: the one under the pointer stays, the other dims.
+   (On the wrappers, which GSAP never touches.) */
+html.ss .watch-film,
+html.ss .watch-reels {
+  transition: opacity 0.3s ease;
+}
+
+@media (hover: hover) {
+  /* .ss-pointer: the pointer has really moved over the media (js/scroll-story.js); a clicker's
+     glide re-hovers wherever the pointer was parked, which must not dim the short as it starts. */
+  html.ss .chapter-watch.ss-settled.ss-pointer .watch-media:has(.reel-link:hover) .watch-film,
+  html.ss .chapter-watch.ss-settled.ss-pointer .watch-media:has(.film-stage:hover) .watch-reels {
+    opacity: 0.35;
+  }
+}
+
+/* The film's round pause button stays out of the way until the frame has settled (it would scale
+   with the film while it fills the screen); then its own hover, paused and focus rules apply. */
+html.ss .chapter-watch:not(.ss-settled) .loop-corner {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ═══ 2b. The 3:07 AM entry (#entry): the app behind the film ═══════════════════════════════════
+   Static: the heading, then the film still with the real Write screen hanging over its edge
+   (Rocket Money's real-UI-over-photo), then the three stars the entry lands as. From 1024px the
+   heading and the stars share the left column beside the still. */
+.chapter-entry .entry-inner {
+  grid-template-areas: "text" "scene" "sky";
+}
+
+.entry-text { grid-area: text; }
+
+.entry-scene {
+  grid-area: scene;
+  position: relative;
+  margin: 0;
+  padding-bottom: 14%;
+}
+
+.entry-shot {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(12px, 1.4vw, 20px);
+  background: var(--media-bg);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 40px 100px -20px rgba(0, 0, 0, 0.55),
+    0 18px 40px -16px rgba(0, 0, 0, 0.4);
+}
+
+.entry-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The film's own title card for the scene, set small on the still. */
+.entry-time {
+  position: absolute;
+  left: clamp(12px, 1.6vw, 20px);
+  top: clamp(10px, 1.4vw, 18px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(6, 7, 22, 0.62);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+/* The Write screen, then Saved, stacked in one place. The film's frames are the app's own. */
+.entry-card {
+  position: absolute;
+  left: -6%;
+  bottom: 0;
+  display: grid;
+  width: 66%;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 30px 70px -18px rgba(0, 0, 0, 0.75),
+    0 12px 26px -12px rgba(0, 0, 0, 0.5);
+  transform-origin: 50% 50%;
+}
+
+.entry-card > img {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.entry-card-saved { opacity: 0; }
+
+/* The three stars, as the film shows them landing (media/features/stars-land.mp4). */
+.entry-sky {
+  grid-area: sky;
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 440 / 270;
+}
+
+.entry-sky-head {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+
+.entry-star {
+  position: absolute;
+  left: var(--sx);
+  top: var(--sy);
+  width: 0;
+  height: 0;
+}
+
+.entry-star-dot,
+.ss-flight-star {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #fff 0, #dcecff 28%, #7db8ff 58%, rgba(125, 184, 255, 0) 74%);
+  box-shadow: 0 0 16px 5px rgba(110, 172, 255, 0.5);
+}
+
+.entry-star.is-grey .entry-star-dot,
+.ss-flight-star.is-grey {
+  background: radial-gradient(circle at 42% 38%, #fff 0, #ececf2 32%, #a9a9bc 60%, rgba(169, 169, 188, 0) 76%);
+  box-shadow: 0 0 12px 3px rgba(205, 205, 222, 0.35);
+}
+
+.entry-star-name {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1023px) {
+  .entry-card { left: 4%; width: 78%; }
+  .entry-sky { justify-self: center; }
+}
+
+@media (min-width: 1024px) {
+  .chapter-entry .entry-inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "text scene" "sky scene";
+    column-gap: clamp(40px, 5.5vw, 88px);
+    row-gap: 24px;
+    align-items: center;
+  }
+
+  .entry-text { align-self: end; }
+  .entry-sky { align-self: start; justify-self: start; }
+}
+
+/* ── Story mode: the card becomes three stars, and they drop into the phone ────────────────
+   The track holds --ss-own of scroll for the card's own scene, then --ss-hand while the features
+   rise over the stage (the next section starts that far up, css below) and the stars fly into
+   the phone. */
+html.ss .chapter-entry {
+  /* The card's moment plays on its own (js/scroll-story.js), so the hold needs no scrubbing room:
+     a screen's worth for the moment to play and be read, then the features rise over it. */
+  --ss-own: 100vh;
+  --ss-hand: 100vh;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  height: calc(100vh + var(--ss-own) + var(--ss-hand));
+  display: block;
+  /* #entry lands where the card is on screen, a little into the hold. */
+  scroll-margin-top: calc(-1 * (var(--land) + 0.08 * var(--ss-own)));
+}
+
+html.ss .chapter-entry > .ss-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-items: center;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: calc(var(--land) + clamp(20px, 3.4vh, 40px)) var(--copy-left) clamp(20px, 3.4vh, 40px);
+  overflow: clip;
+}
+
+html.ss .chapter-entry .entry-inner { width: 100%; }
+
+/* The point of light the card folds into (added by js/scroll-story.js). */
+.ss-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, #fff4d6 30%, rgba(255, 230, 170, 0.6) 55%, rgba(255, 230, 170, 0) 72%);
+  box-shadow: 0 0 40px 16px rgba(190, 215, 255, 0.45);
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* The stars' flight into the phone: a layer over every section while it lasts. */
+.ss-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.ss-flight-star {
+  left: 0;
+  top: 0;
+  margin: -7px 0 0 -7px;
+  visibility: hidden;
+}
+
+/* Where the renderer isn't running, a ring of light on the drawn galaxy stands in for its
+   new-entry ripple. */
+.ss-ripple {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  border: 2px solid rgba(160, 240, 230, 0.9);
+  box-shadow: 0 0 18px 4px rgba(64, 224, 208, 0.45);
+  pointer-events: none;
+  animation: ssRipple 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes ssRipple {
+  from { scale: 0.2; opacity: 1; }
+  to { scale: 5; opacity: 0; }
+}
+
+/* ═══ 3. Features: the app, pinned ═════════════════════════════════════════════════════════════
+   The section starts --ss-hand (100vh) up, over the 3:07 AM entry's held stage, so it rises over
+   that stage while the three stars drop into its phone. */
+html.ss .ft {
+  position: relative;
+  z-index: 3;
+  margin-top: -100vh;
+}
+
+/* While their copies fly into the phone, the resting stars hide. */
+html.ss .chapter-entry.ss-flying .entry-star { visibility: hidden; }
+
+/* The tour: four quarters of --ss-quarter each, the tab bar and the frame held under the header.
+   features.js measures the panels' room from the window less the header and twice the section's
+   top padding, so the held stage's top gap below the header matches that padding. */
+html.ss .ft {
+  --ss-quarter: 80vh;
+  display: block;
+  /* features.css centres its content (align-content), which block layout now honours too. */
+  align-content: start;
+  min-height: 0;
+  height: calc(100vh + 4 * var(--ss-quarter));
+  padding-top: 10px;
+  padding-bottom: 0;
+}
+
+html.ss .ft-inner {
+  position: sticky;
+  top: calc(var(--land) + 10px);
+  transform: scale(var(--ss-ft-scale, 1));
+  transform-origin: 50% 0;
+}
+
+/* The tour's progress, a hairline under the tab bar. */
+.ss-tour {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: -10px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+
+.ss-tour-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(110, 231, 214, 0.35), #6ee7d6);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* In the held tour the section's small constellation would rise under the header. */
+html.ss .ft-sky { visibility: hidden; }
+
+/* ═══ 4. Brand story: the constellation draws itself ══════════════════════════════════════════
+   Static: css/site.css as before, and the 1:48 AM loop stays hidden.
+   Story mode: the heading holds on the left while the five beats scroll up the right, far apart.
+   Each lights as it crosses the middle of the screen and stays lit; the rose thread draws star to
+   star with the scroll. The research, the 1:48 AM loop and the GIF join their beats (moved there
+   by js/scroll-story.js) and come in as their beat lights. The words are the midterm's,
+   unchanged. */
+.beat-loop { display: none; }
+
+html.ss .chapter-story {
+  min-height: 0;
+  padding: calc(var(--land) + 8vh) var(--copy-left) 30vh;
+}
+
+html.ss .chapter-story .chapter-inner {
+  position: relative;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-areas: "text sky";
+  column-gap: clamp(48px, 6vw, 110px);
+  align-items: start;
+}
+
+html.ss .chapter-story .chapter-text {
+  grid-row: 1 / -1;
+  position: sticky;
+  /* Held a little above the middle of the screen, level with the beat that is lighting. */
+  top: calc(50vh - 130px);
+  z-index: 2;
+  align-self: start;
+}
+
+html.ss .chapter-story .starlist {
+  --gap: 30vh;
+  padding-top: 24vh;
+}
+
+html.ss .chapter-story .starlist-star {
+  opacity: 0.28;
+  scale: 0.55;
+  transition: opacity 0.6s ease, scale 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html.ss .chapter-story .starlist-text {
+  opacity: 0.16;
+  translate: 0 12px;
+  transition: opacity 0.7s ease, translate 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.ss .chapter-story .starlist-item[data-lit] .starlist-star { opacity: 1; scale: 1; }
+html.ss .chapter-story .starlist-item[data-lit] .starlist-text { opacity: 1; translate: 0 0; }
+
+html.ss .chapter-story .starlist-item[data-lit] .starlist-breathe {
+  animation: breathe var(--breath-dur) ease-in-out var(--breath-at) infinite;
+}
+
+/* Drawn by the scroll (GSAP scrubs the inset). */
+html.ss .chapter-story .starlist-link { clip-path: inset(-4px -4px 100% -4px); }
+
+html.ss .chapter-story .starlist-name {
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 0.8s ease 0.3s, translate 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+}
+
+html.ss .chapter-story .starlist-name[data-lit] { opacity: 1; translate: 0 0; }
+
+/* The assets beside their beats: js/scroll-story.js moves each into its beat, under the beat's
+   line, as the character sheet already sits under Who. Each comes in with a slight tilt that
+   straightens as its beat lights. */
+html.ss .chapter-story [data-beat-for] {
+  position: relative;
+  /* The GIF's static rule ends it on the right (justify-self, which block layout now honours). */
+  justify-self: start;
+  align-self: auto;
+  width: min(100%, 440px);
+  max-width: none;
+  margin: 16px 0 4px;
+  opacity: 0;
+  translate: 0 26px;
+  rotate: 1.6deg;
+  transition: opacity 0.7s ease 0.1s, translate 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s, rotate 1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
+}
+
+html.ss .chapter-story [data-beat-for][data-lit] { opacity: 1; translate: 0 0; rotate: 0deg; }
+
+html.ss .chapter-story .card-data[data-beat-for] { width: min(100%, 560px); rotate: 0deg; }
+
+html.ss .chapter-story .beat-loop { display: block; }
+
+html.ss .chapter-story .beat-loop-media { aspect-ratio: 16 / 9; }
+
+html.ss .chapter-story .beat-loop-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+html.ss .chapter-story .meter-value { font-variant-numeric: tabular-nums; }
+
+/* "0 of 8": eight stars, none of them lit. */
+.ss-eight {
+  display: flex;
+  gap: 11px;
+  margin-top: 16px;
+}
+
+.ss-eight i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(207, 200, 255, 0.3);
+  box-shadow: 0 0 6px rgba(207, 200, 255, 0.12);
+}
+
+/* ═══ 5. Footer: the thread comes home to her gold star ═══════════════════════════════════════
+   One line from the Outcome star down to the gold star, drawn by the scroll (js/scroll-story.js);
+   when it arrives, the star blooms and a ring goes out once. */
+.ss-thread {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ss-thread path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+html.ss .end-glow { transition: scale 0.9s ease; }
+html.ss .end-sky.ss-bloom .end-glow { scale: 1.8; transition: scale 1.4s cubic-bezier(0.16, 1, 0.3, 1); }
+
+html.ss .end-star::after {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid rgba(255, 226, 160, 0.85);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.ss .end-sky.ss-bloom .end-star::after { animation: ssBloomRing 1.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes ssBloomRing {
+  from { scale: 0.4; opacity: 0.9; }
+  to { scale: 4.2; opacity: 0; }
+}
+
+/* ═══ Print: the still layout, whatever the scroll story was doing ═════════════════════════════ */
+@media print {
+  html.ss .chapter-watch,
+  html.ss .chapter-entry,
+  html.ss .ft {
+    height: auto;
+    margin-top: 0;
+  }
+
+  html.ss .ss-stage { display: contents; }
+
+  html.ss .ft-inner,
+  html.ss .chapter-story .chapter-text { position: static; transform: none; }
+
+  html.ss .film-stage,
+  html.ss .reel,
+  html.ss .film-under,
+  html.ss .chapter-text,
+  html.ss .entry-inner,
+  html.ss .entry-card,
+  html.ss .entry-star,
+  html.ss .entry-star-name,
+  html.ss .entry-sky-head,
+  html.ss .starlist-star,
+  html.ss .starlist-text,
+  html.ss .starlist-name,
+  html.ss .chapter-story [data-beat-for] {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    rotate: none !important;
+    scale: none !important;
+    filter: none !important;
+  }
+
+  html.ss .entry-card-saved { opacity: 0 !important; }
+  html.ss .starlist-link { clip-path: none !important; }
+
+  .ss-flight,
+  .ss-thread,
+  .ss-spark,
+  .ss-tour,
+  .skip-link { display: none; }
+}
+
+/* The still layout from 1024px: the features' head row is now only the tab bar (its heading moved to
+   the 3:07 AM entry), so it keeps room for its constellation, which would otherwise rise under the
+   fixed header at the Features stop. */
+@media (min-width: 1024px) {
+  html:not(.ss) .ft-head { min-height: 110px; }
+}
+
+@media (min-width: 1024px) and (max-height: 860px) {
+  html:not(.ss) .ft-head { min-height: 100px; }
+}
+
+/* The 1:48 AM loop's pause button, as the film's: shown on hover, on focus, or once paused. */
+.beat-loop-media .loop-toggle {
+  top: 10px;
+  right: 10px;
+}
+
+.beat-loop-media:hover .loop-toggle { opacity: 1; }
+
+/* ═══ Between the app and her story: her constellations' names, sliding and leaning ═══════════
+   heyclicky's giant line, with Lyra's constellations from the film. Scroll story only. */
+.ss-marquee { display: none; }
+
+html.ss .ss-marquee {
+  position: relative;
+  z-index: 2;
+  display: block;
+  overflow: clip;
+  padding: 10vh 0 4vh;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  pointer-events: none;
+}
+
+html.ss .ss-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  width: max-content;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(64px, 8.4vw, 150px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: rgba(207, 200, 255, 0.1);
+  will-change: transform;
+}
+
+html.ss .ss-marquee-track span:nth-of-type(3),
+html.ss .ss-marquee-track span:nth-of-type(8) {
+  color: rgba(244, 166, 200, 0.55);
+}
+
+html.ss .ss-marquee-track i {
+  font-style: normal;
+  font-size: 0.32em;
+  color: rgba(255, 217, 138, 0.5);
+}
+
+/* designmill's small reward: pointing at the gold star sends a few tiny stars up. */
+.ss-spark-up {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #fff4d6;
+  box-shadow: 0 0 8px 2px rgba(255, 217, 138, 0.7);
+  pointer-events: none;
+  animation: ssSparkUp var(--d, 1.4s) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes ssSparkUp {
+  from { translate: 0 0; opacity: 0; scale: 0.6; }
+  15% { opacity: 1; }
+  to { translate: var(--dx, 0) var(--dy, -70px); opacity: 0; scale: 1; }
+}
